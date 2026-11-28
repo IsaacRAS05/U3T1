@@ -36,3 +36,9 @@ The offline CPU check passed. The model loaded with a 128-token window and produ
 Docker Engine 29.1.3, Compose 2.40.3 and Buildx 0.30.1 are now installed on Ubuntu. The daemon pulled and ran hello-world. The project database accepted a TCP connection, Redis answered PONG, and the MinIO readiness and Flower endpoints each returned HTTP 200. Measurements are in analysis/out/service_health.json.
 
 The team selected English. The corpus now contains all sixteen Python 3.13.9 tutorial chapters. The corpus manifest and pinned pretrained encoder checks are in analysis/out/.
+
+## Uploaded checkout recheck
+
+On 2026-11-28 the uploaded history started at `2387bfc` on `main`. Work continued on `u3t01`. The current environment reports 12 CPUs and 15,127,872 KiB total RAM. Docker Compose parses the Compose file, but the execution sandbox gets permission denied on `/var/run/docker.sock`. Hugging Face resolution fails with `Temporary failure in name resolution`. The transferred own model is a 134-byte Git LFS pointer. See `analysis/out/local_checkpoint_check.json` for the observed failure and `analysis/out/own_model_check.json` for the prior workstation's successful check.
+
+The current corpus contains 16 chapters, 36,941 words and 250,822 bytes. Every chapter's byte count and SHA-256 match `analysis/out/corpus_manifest.json`. The unit tests use the synthetic fixture and scripted encoder or agent responses. See `analysis/out/test_logs/` for current local verification.

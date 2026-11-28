@@ -20,6 +20,9 @@ def settings():
         "max_tool_calls": int(os.getenv("AGENT_MAX_TOOL_CALLS", "4")),
         "top_k": int(os.getenv("AGENT_TOP_K", "5")),
         "retrieval_model": os.getenv("AGENT_RETRIEVAL_MODEL") or "own",
+        "max_output_tokens": 700,
+        "request_timeout_seconds": 45,
+        "max_retries": 1,
         "system_prompt": PROMPT,
     }
 
@@ -33,7 +36,7 @@ def ask(db, question, client=None):
     if client is None:
         from openai import OpenAI
         client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.getenv("LLM_BASE_URL") or None,
-                        timeout=45, max_retries=1)
+                        timeout=cfg["request_timeout_seconds"], max_retries=cfg["max_retries"])
     history = [{"role": "system", "content": PROMPT}, {"role": "user", "content": question}]
     trace = []
     valid = {}
@@ -44,7 +47,7 @@ def ask(db, question, client=None):
         options = {"tools": [TOOL], "tool_choice": "auto"} if allowed else {}
         response = client.chat.completions.create(model=cfg["model"] or "offline-test", messages=history,
                                                   temperature=cfg["temperature"],
-                                                  max_tokens=700, **options)
+                                                  max_tokens=cfg["max_output_tokens"], **options)
         tokens = getattr(response, "usage", None)
         if tokens is not None:
             for key in usage:

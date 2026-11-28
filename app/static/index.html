@@ -306,11 +306,12 @@
 
       updateJobUI("QUEUED", null);
 
-      activePollInterval = setInterval(async () => {
+      const timer = setInterval(async () => {
         try {
           const res = await fetch(`/api/v1/documents/${jobId}/status`);
+          if (timer !== activePollInterval) return;
           if (!res.ok) {
-            clearInterval(activePollInterval);
+            clearInterval(timer);
             return;
           }
           const statusData = await res.json();
@@ -319,17 +320,18 @@
           if (statusData.status === "PROCESSING") document.getElementById("jobStatusBadge").textContent = statusData.stage;
 
           if (statusData.status === "COMPLETED") {
-            clearInterval(activePollInterval);
+            clearInterval(timer);
             if (!inspectedJob || inspectedJob === jobId) fetchResult(jobId, filename);
             fetchRecentJobs();
           } else if (statusData.status === "FAILED") {
-            clearInterval(activePollInterval);
+            clearInterval(timer);
             fetchRecentJobs();
           }
         } catch (e) {
           console.error("Polling error:", e);
         }
       }, 1000);
+      activePollInterval = timer;
     }
 
     function updateJobUI(status, errorMessage) {
