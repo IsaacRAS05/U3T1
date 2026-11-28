@@ -1,0 +1,75 @@
+"""Score saved retrieval rankings against approved queries and human judgments."""
+import csv
+import math
+from collections import defaultdict
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+METRICS = ("hit@1", "recall@5", "recall@10", "mrr@10", "ndcg@10")
+
+
+def read(path):
+    with path.open(newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def write(path, rows):
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def metrics(hits, labels):
+    relevant = sum(g > 0 for g in labels.values())
+    if not relevant:
+        raise ValueError("Every scored query needs a relevant human judgment")
+    grades = [labels.get(h["chunk_uid"], 0) for h in hits]
+    first = next((i for i,g in enumerate(grades,1) if g), None)
+    def dcg(seq):
+        return sum((2**g-1)/math.log2(i+2) for i,g in enumerate(seq[:10]))
+    return dict(zip(METRICS, [float(bool(grades[0])),sum(g>0 for g in grades[:5])/relevant,
+        sum(g>0 for g in grades[:10])/relevant,1/first if first else 0,
+        dcg(grades)/dcg(sorted(labels.values(),reverse=True))], strict=True))
+
+
+def main():
+    queries = {q["query_id"]: q for q in read(ROOT/"queries.csv") if q["status"]=="APPROVED"}
+    if len(queries)<20:
+        raise ValueError("At least twenty approved queries are required")
+    labels = defaultdict(dict)
+    for row in read(ROOT/"qrels.csv"):
+        grade = int(row["relevance"])
+        if grade not in (0,1,2) or row["chunk_uid"] in labels[row["query_id"]]:
+            raise ValueError("Duplicate or invalid human judgment")
+        labels[row["query_id"]][row["chunk_uid"]] = grade
+    groups = defaultdict(list)
+    for r in read(ROOT/"results/rankings.csv"):
+        groups[r["config"],r["query_id"]].append(r)
+    rows = []
+    summary = []
+    for config in ("own","sym","e5","e5_noprefix","e5_swapped"):
+        subset = []
+        for qid,q in queries.items():
+            hits = sorted(groups[config,qid],key=lambda h:int(h["rank"]))
+            if not hits:
+                raise ValueError(f"Missing rankings for {config} / {qid}")
+            scores = metrics(hits,labels[qid])
+            subset.append(scores)
+            rows.append(dict(config=config,query_id=qid,length_bucket=q["length_bucket"],lang=q["lang"],**scores))
+        result = {m:float(np.mean([s[m] for s in subset])) for m in METRICS}
+        values = np.array([s["ndcg@10"] for s in subset])
+        boot = np.random.default_rng(901).choice(values,(10000,len(values))).mean(axis=1)
+        low,high = np.quantile(boot,[0.025,0.975])
+        summary.append(dict(config=config,**result,ndcg_ci_low=low,ndcg_ci_high=high))
+    write(ROOT/"results/per_query.csv",rows)
+    write(ROOT/"results/summary.csv",summary)
+    cols = list(summary[0])
+    lines = ["| "+" | ".join(cols)+" |", "| "+" | ".join(["---"]*len(cols))+" |"]
+    lines.extend("| "+" | ".join(f"{v:.4f}" if isinstance(v,float) else v for v in row.values())+" |" for row in summary)
+    (ROOT/"results/summary.md").write_text("\n".join(lines)+"\n")
+
+
+if __name__ == "__main__":
+    main()

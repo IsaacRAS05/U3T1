@@ -1,0 +1,103 @@
+{
+  "source": "https://www.python.org/ftp/python/doc/3.13.9/python-3.13.9-docs-text.zip",
+  "archive_sha256": "2522c3aee3c6617e99f7db5e43356471108739e35fe8a97b5d10da33832ff141",
+  "language": "English",
+  "documents": [
+    {
+      "filename": "appendix.txt",
+      "bytes": 5396,
+      "words": 804,
+      "sha256": "dcc0bd0abc473cdc20800b2801e782b9b54ce42beff0417de116eb7d31b715b2"
+    },
+    {
+      "filename": "appetite.txt",
+      "bytes": 4495,
+      "words": 740,
+      "sha256": "5c702417adf83dd3e7ac86895b3725222baeb633a81fbea4312b38d2157c64b2"
+    },
+    {
+      "filename": "classes.txt",
+      "bytes": 35533,
+      "words": 5286,
+      "sha256": "66695a8d3f6d545ca2977fb6461ef37846edab327730570277488610ff5f1780"
+    },
+    {
+      "filename": "controlflow.txt",
+      "bytes": 39188,
+      "words": 5823,
+      "sha256": "78825ebcb8fc47647be72c3942cd74fe07c370e464236bba3400a900383b3a45"
+    },
+    {
+      "filename": "datastructures.txt",
+      "bytes": 24159,
+      "words": 3823,
+      "sha256": "24166bde6bd5cf3bcb276b7ec014c935a48afec05d04a9649a419635508b86ae"
+    },
+    {
+      "filename": "errors.txt",
+      "bytes": 23234,
+      "words": 3232,
+      "sha256": "d95c6f3ee7a82633c9e2a0883bef0c93bd45d6728e291cbe4dc47edc2156adec"
+    },
+    {
+      "filename": "floatingpoint.txt",
+      "bytes": 12300,
+      "words": 1844,
+      "sha256": "d36487584fd15edb38ac9f31e0910a0db1d02bd5dc1aa9381355be7cf3a54302"
+    },
+    {
+      "filename": "inputoutput.txt",
+      "bytes": 19634,
+      "words": 3029,
+      "sha256": "b2295572a0651742d6f2e1243e34561ef7e8ddac0b6a2748a47abbfc0246feb9"
+    },
+    {
+      "filename": "interactive.txt",
+      "bytes": 2125,
+      "words": 295,
+      "sha256": "168212590adc3f963cd740a3d92dc2774850214f0cced37e7935f5296c04feb6"
+    },
+    {
+      "filename": "interpreter.txt",
+      "bytes": 6131,
+      "words": 948,
+      "sha256": "045b1ae6c844992eccb3b3bc3aa3373908597957824e47ed9c8a93c15b83e17a"
+    },
+    {
+      "filename": "introduction.txt",
+      "bytes": 18123,
+      "words": 2931,
+      "sha256": "bcacf782573b054e5c629ce3dd52cf8dbe10a4b0ca25fb53433dde57d7a56a41"
+    },
+    {
+      "filename": "modules.txt",
+      "bytes": 24683,
+      "words": 3477,
+      "sha256": "744978344da3b7f9f77885ce55ce5d7a5befbc0a31943cfdb3d1e7203ed21f9a"
+    },
+    {
+      "filename": "stdlib.txt",
+      "bytes": 10904,
+      "words": 1394,
+      "sha256": "4eebc11135b7ad295236283422e60c5ab52ab7084922c7c109bbe6ec2984dfd3"
+    },
+    {
+      "filename": "stdlib2.txt",
+      "bytes": 14628,
+      "words": 1909,
+      "sha256": "7aa924ebd8113eaae056a93ca1eb16e9f4701da663b60f2273ad20c1f9b74f29"
+    },
+    {
+      "filename": "venv.txt",
+      "bytes": 7103,
+      "words": 952,
+      "sha256": "45b8b6a461189d453d734ffa3d82ffff01a8d55d761b75e3c9c25e0462837970"
+    },
+    {
+      "filename": "whatnow.txt",
+      "bytes": 3186,
+      "words": 454,
+      "sha256": "afc1e606add85992f8de58b11b4f6bed84d6d45aaa0ea0148b9a8cb59fd74c5d"
+    }
+  ]
+}

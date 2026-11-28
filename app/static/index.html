@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Intelligence Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">DocIntelligence</h1>
+          <p class="text-xs text-slate-500 font-medium">Asynchronous Claim-Check Pipeline</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button id="btnReconcile" onclick="triggerReconcile()" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-300">
+          <svg class="w-3.5 h-3.5 mr-1 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reconcile Watchdog
+        </button>
+        <a href="http://localhost:5555" target="_blank" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors border border-indigo-200">
+          <svg class="w-3.5 h-3.5 mr-1 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Flower Dashboard
+        </a>
+        <a href="/docs" target="_blank" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 rounded-lg transition-colors border border-slate-300">
+          <svg class="w-3.5 h-3.5 mr-1 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          OpenAPI Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+    <!-- Left Column: Upload & Live Processing (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      <!-- Upload Card -->
+      <div class="glass-card rounded-2xl p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Ingest Document</h2>
+        <p class="text-xs text-slate-500 mb-4">Supported formats: PDF, PNG, JPG, JPEG, TXT (Max 25MB)</p>
+
+        <form id="uploadForm" onsubmit="handleUpload(event)" class="space-y-4">
+          <!-- Drag and Drop Area -->
+          <div id="dropZone" 
+               class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 hover:bg-indigo-50/30 transition-all cursor-pointer flex flex-col items-center justify-center">
+            <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-sm font-medium text-slate-700 mb-1" id="fileLabel">Click to browse or drop file here</p>
+            <p class="text-xs text-slate-400" id="fileMeta">PDF, images or text</p>
+            <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.txt" onchange="handleFileSelected(this.files[0])" required>
+          </div>
+
+          <!-- Priority Payload -->
+          <div class="flex items-center justify-between pt-1">
+            <label for="priority" class="text-xs font-semibold text-slate-600">Queue Priority</label>
+            <select id="priority" class="text-xs font-medium border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="normal" selected>Normal Priority</option>
+              <option value="high">High Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btnSubmit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center disabled:opacity-50">
+            <span id="btnText">Upload & Queue Job</span>
+            <div id="btnSpinner" class="hidden ml-2 w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- Active Job Card -->
+      <div id="activeJobCard" class="hidden glass-card rounded-2xl p-6 shadow-sm border-l-4 border-indigo-500 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Current Job Status</span>
+          <span id="jobStatusBadge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+            QUEUED
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 font-mono break-all mb-2" id="activeJobId">-</p>
+        
+        <!-- Live progress indicator -->
+        <div class="w-full bg-slate-100 rounded-full h-1.5 mb-4 overflow-hidden">
+          <div id="progressBar" class="bg-indigo-600 h-1.5 rounded-full w-1/4 transition-all duration-500"></div>
+        </div>
+
+        <div id="jobErrorMessage" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
+      </div>
+
+      <!-- Recent Jobs Quick List -->
+      <div class="glass-card rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">Documents</h3>
+          <button onclick="fetchRecentJobs()" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Refresh</button>
+        </div>
+        <div id="recentJobsList" class="space-y-2 max-h-56 overflow-y-auto text-xs pr-1">
+          <p class="text-slate-400 italic">No recent jobs found</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Results & Metadata Viewer (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+      <div class="glass-card rounded-2xl p-6 shadow-sm min-h-[500px] flex flex-col">
+        <!-- Results Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Extraction Results</h2>
+            <p class="text-xs text-slate-500" id="resultDocTitle">Select or process a document to inspect intelligence output</p>
+          </div>
+          <button id="btnCopyText" onclick="copyExtractedText()" class="hidden inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-300">
+            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy Text
+          </button>
+        </div>
+
+        <!-- Metadata Pills -->
+        <div id="metadataContainer" class="hidden flex flex-wrap gap-2 mb-4"></div>
+
+        <!-- Extracted Text Area -->
+        <div class="flex-1 flex flex-col">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Plain Text Content</label>
+          <div id="emptyResultPlaceholder" class="flex-1 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-sm text-slate-400 font-medium">No document loaded yet</p>
+            <p class="text-xs text-slate-400">Upload a PDF, Image, or TXT file on the left to begin.</p>
+          </div>
+
+          <textarea id="extractedTextArea" readonly class="hidden flex-1 w-full p-4 rounded-xl font-mono text-xs bg-slate-900 text-slate-100 border border-slate-800 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[360px]"></textarea>
+        </div>
+      </div>
+    </div>
+    <section class="lg:col-span-12 glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex gap-3"><button id="searchTab" type="button">Search</button>
+      <button id="agentTab" type="button">Ask the agent</button></div>
+      <form id="retrievalForm" class="flex flex-wrap items-center gap-3">
+        <label for="retrievalQuery" id="retrievalLabel">Search the collection</label>
+        <input id="retrievalQuery" required class="border rounded p-2 flex-1" maxlength="4000">
+        <select id="retrievalModel" aria-label="Search model" class="border rounded p-2">
+          <option value="own">Team SimSCE</option><option value="sym">English MiniLM</option><option value="e5">Multilingual E5</option>
+        </select>
+        <button id="retrievalSubmit" class="bg-indigo-600 text-white rounded px-4 py-2">Search</button>
+      </form>
+      <div id="retrievalResults" aria-live="polite" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all transform translate-y-20 opacity-0 pointer-events-none z-50"></div>
+
+  <!-- Client Script -->
+  <script>
+    let activePollInterval = null;
+    let selectedFile = null;
+
+    // Drag and drop handlers
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handleFileSelected(file) {
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById('fileLabel').textContent = file.name;
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById('fileMeta').textContent = `${file.type || 'Unknown type'} • ${sizeMb} MB`;
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      if (!selectedFile && fileInput.files.length === 0) {
+        showToast("Please choose a document to upload", "error");
+        return;
+      }
+      const file = selectedFile || fileInput.files[0];
+      const priority = document.getElementById('priority').value;
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("priority", priority);
+
+      setLoading(true);
+
+      try {
+        const res = await fetch("/api/v1/documents/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to upload document");
+        }
+
+        showToast(`Document queued: ${data.job_id.substring(0, 8)}...`, "success");
+        startTracking(data.job_id, file.name);
+        fetchRecentJobs();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById('btnSubmit');
+      const text = document.getElementById('btnText');
+      const spinner = document.getElementById('btnSpinner');
+      btn.disabled = isLoading;
+      if (isLoading) {
+        text.textContent = "Ingesting & Storing...";
+        spinner.classList.remove('hidden');
+      } else {
+        text.textContent = "Upload & Queue Job";
+        spinner.classList.add('hidden');
+      }
+    }
+
+    function startTracking(jobId, filename) {
+      if (activePollInterval) clearInterval(activePollInterval);
+
+      const card = document.getElementById('activeJobCard');
+      card.classList.remove('hidden');
+      document.getElementById('activeJobId').textContent = `Job ID: ${jobId}`;
+      document.getElementById('resultDocTitle').textContent = `Tracking: ${filename || jobId}`;
+
+      updateJobUI("QUEUED", null);
+
+      activePollInterval = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/v1/documents/${jobId}/status`);
+          if (!res.ok) return;
+          const statusData = await res.json();
+
+          updateJobUI(statusData.status, statusData.error_message);
+          if (statusData.status === "PROCESSING") document.getElementById("jobStatusBadge").textContent = statusData.stage;
+
+          if (statusData.status === "COMPLETED") {
+            clearInterval(activePollInterval);
+            fetchResult(jobId, filename);
+            fetchRecentJobs();
+          } else if (statusData.status === "FAILED") {
+            clearInterval(activePollInterval);
+            fetchRecentJobs();
+          }
+        } catch (e) {
+          console.error("Polling error:", e);
+        }
+      }, 1000);
+    }
+
+    function updateJobUI(status, errorMessage) {
+      const badge = document.getElementById('jobStatusBadge');
+      const progressBar = document.getElementById('progressBar');
+      const errBox = document.getElementById('jobErrorMessage');
+
+      badge.textContent = status;
+
+      if (status === "QUEUED") {
+        badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800";
+        progressBar.className = "bg-yellow-500 h-1.5 rounded-full w-1/4 transition-all duration-500";
+        errBox.classList.add('hidden');
+      } else if (status === "PROCESSING") {
+        badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800";
+        progressBar.className = "bg-blue-600 h-1.5 rounded-full w-3/4 transition-all duration-500";
+        errBox.classList.add('hidden');
+      } else if (status === "COMPLETED") {
+        badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800";
+        progressBar.className = "bg-emerald-500 h-1.5 rounded-full w-full transition-all duration-500";
+        errBox.classList.add('hidden');
+      } else if (status === "FAILED") {
+        badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-100 text-rose-800";
+        progressBar.className = "bg-rose-500 h-1.5 rounded-full w-full transition-all duration-500";
+        if (errorMessage) {
+          errBox.textContent = `Error: ${errorMessage}`;
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function fetchResult(jobId, filename) {
+      try {
+        const res = await fetch(`/api/v1/documents/${jobId}/result`);
+        if (!res.ok) throw new Error("Could not retrieve extraction result");
+        const data = await res.json();
+
+        // Render metadata
+        renderMetadata(data.metadata_info || {});
+
+        // Render plain text
+        const textArea = document.getElementById('extractedTextArea');
+        const emptyPlaceholder = document.getElementById('emptyResultPlaceholder');
+        const copyBtn = document.getElementById('btnCopyText');
+
+        emptyPlaceholder.classList.add('hidden');
+        textArea.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
+
+        textArea.value = data.extracted_text || "(No text extracted or document is empty)";
+        document.getElementById('resultDocTitle').textContent = `Completed extraction for: ${data.filename || filename || jobId}`;
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function renderMetadata(meta) {
+      const container = document.getElementById('metadataContainer');
+      container.innerHTML = '';
+      container.classList.remove('hidden');
+
+      const pills = [
+        { label: "Format", val: meta.format },
+        { label: "Pages", val: meta.pages },
+        { label: "Words", val: meta.word_count },
+        { label: "Characters", val: meta.char_length },
+        { label: "OCR Applied", val: meta.ocr_applied ? "Yes" : (meta.ocr_applied === false ? "No" : null) },
+        { label: "Encoding", val: meta.encoding },
+        { label: "Dimensions", val: meta.width && meta.height ? `${meta.width}x${meta.height}px` : null },
+        { label: "Priority", val: meta.priority },
+      ];
+
+      pills.forEach(p => {
+        if (p.val !== undefined && p.val !== null) {
+          const pill = document.createElement('span');
+          pill.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200";
+          pill.textContent = p.label + " · " + p.val;
+          container.appendChild(pill);
+        }
+      });
+    }
+
+    async function fetchRecentJobs() {
+      try {
+        const list = document.getElementById('recentJobsList');
+        const fragment = document.createDocumentFragment();
+        let offset = 0;
+        let total = 0;
+        do {
+          const res = await fetch("/api/v1/documents?limit=100&offset=" + offset);
+          if (!res.ok) throw Error("Could not load the document list");
+          const data = await res.json();
+          total = data.total;
+          for (const job of data.jobs) {
+            const row = document.createElement("div");
+            row.className = "flex items-center gap-2 p-2 border rounded";
+            const add = (label, action) => {
+              const button = document.createElement("button");
+              button.textContent = label;
+              button.onclick = action;
+              row.append(button);
+            };
+            add(job.filename + " · " + job.stage, () => selectJob(job.job_id, job.filename, job.status));
+            const toggle = job.is_active ? "deactivate" : "activate";
+            add(job.is_active ? "Deactivate" : "Reactivate", () => lifecycle(job.job_id, toggle));
+            add("Delete", () => {
+              if (confirm("Delete " + job.filename + " and its indexed passages?")) lifecycle(job.job_id, "delete");
+            });
+            fragment.append(row);
+          }
+          if (!data.jobs.length) break;
+          offset += data.jobs.length;
+        } while (offset < total);
+        list.replaceChildren(fragment);
+        if (!total) list.textContent = "No documents yet.";
+      } catch (err) {
+        console.error("Failed to load recent jobs:", err);
+      }
+    }
+
+    async function lifecycle(id, action) {
+      try {
+        const remove = action === "delete";
+        const res = await fetch("/api/v1/documents/" + id + (remove ? "" : "/" + action),
+                                {method: remove ? "DELETE" : "POST"});
+        if (!res.ok) throw Error("Document update failed");
+        await fetchRecentJobs();
+        document.getElementById("retrievalResults").replaceChildren();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    const form = document.getElementById("retrievalForm");
+    const output = document.getElementById("retrievalResults");
+    const selector = document.getElementById("retrievalModel");
+    let agentMode = false;
+    function switchMode(agent) {
+      agentMode = agent;
+      selector.hidden = agent;
+      document.getElementById("retrievalLabel").textContent = agent ? "Ask about the collection" : "Search the collection";
+      document.getElementById("retrievalSubmit").textContent = agent ? "Ask" : "Search";
+      output.replaceChildren();
+    }
+    document.getElementById("agentTab").onclick = () => switchMode(true);
+    document.getElementById("searchTab").onclick = () => switchMode(false);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const query = document.getElementById("retrievalQuery").value.trim();
+      const agent = agentMode;
+      output.textContent = "Searching…";
+      try {
+        const res = await fetch("/api/v1/" + (agent ? "agent/ask" : "search"), {
+          method: "POST", headers: {"content-type":"application/json"},
+          body: JSON.stringify(agent ? {question:query} : {query,model:selector.value,k:5})});
+        const data = await res.json();
+        if (!res.ok) throw Error(typeof data.detail === "string" ? data.detail : "Search failed");
+        output.replaceChildren();
+        if (agent) { output.textContent = data.answer; return; }
+        if (!data.results.length) output.textContent = "No active passages found.";
+        for (const row of data.results) {
+          const article = document.createElement("article");
+          const title = document.createElement("strong");
+          title.textContent = row.filename + " · chunk " + row.chunk_index + " · " + row.score.toFixed(3);
+          const passage = document.createElement("p");
+          passage.textContent = row.text;
+          article.append(title, passage);
+          output.append(article);
+        }
+      } catch (err) { output.textContent = err.message; }
+    };
+
+    function selectJob(jobId, filename, status) {
+      startTracking(jobId, filename);
+      if (status === "COMPLETED") {
+        fetchResult(jobId, filename);
+      }
+    }
+
+    async function triggerReconcile() {
+      const btn = document.getElementById('btnReconcile');
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/v1/documents/watchdog/reconcile", { method: "POST" });
+        const data = await res.json();
+        showToast(data.message || `Reconciled ${data.reconciled_count} stale jobs`, "success");
+        fetchRecentJobs();
+      } catch (err) {
+        showToast("Reconciliation failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyExtractedText() {
+      const text = document.getElementById('extractedTextArea').value;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Extracted text copied to clipboard!", "success");
+      });
+    }
+
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all duration-300 z-50 ${
+        type === 'error' ? 'bg-rose-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-800')
+      }`;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3500);
+    }
+
+    // Initialize recent jobs list on page load
+    fetchRecentJobs();
+  </script>
+</body>
+</html>

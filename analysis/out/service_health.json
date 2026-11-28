@@ -1,0 +1,6 @@
+{
+  "postgresql": "TCP connected",
+  "redis": "+PONG",
+  "minio": 200,
+  "flower": 200
+}
