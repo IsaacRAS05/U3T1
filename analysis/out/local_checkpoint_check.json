@@ -1,0 +1,7 @@
+{
+  "model_path": "SimSCE_supervised_full",
+  "missing_files": [],
+  "weight_bytes": 134,
+  "status": "FAIL",
+  "error": "ValueError: Git LFS pointer found in place of the checkpoint"
+}

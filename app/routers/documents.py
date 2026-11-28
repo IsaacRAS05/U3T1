@@ -1,4 +1,6 @@
 import uuid
+
+from sqlalchemy import text
 from typing import Literal
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, status
 from sqlalchemy.orm import Session
@@ -6,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import DocumentJob, JobStatus
 from app.schemas import (
+    ChunkPage,
     JobCreateResponse,
     JobStatusResponse,
     JobResultResponse,
@@ -26,6 +29,12 @@ ALLOWED_MIME_TYPES = [
     "text/plain",
 ]
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB Limit
+
+
+def safe_filename(filename):
+    basename = (filename or "").replace(chr(92), "/").rsplit("/", 1)[-1]
+    return "".join(char for char in basename if char.isprintable()).strip()[:255] or "unknown"
+
 
 
 def reconcile_stale_jobs(db: Session, threshold_minutes: int = 5) -> int:
@@ -59,7 +68,7 @@ async def upload_document(
 
     # 4. Store initial DB tracking record
     job = DocumentJob(
-        filename=file.filename or "unknown",
+        filename=safe_filename(file.filename),
         mime_type=file.content_type,
         file_key=file_key,
         priority=priority,
@@ -76,26 +85,33 @@ async def upload_document(
     db.refresh(job)
 
     # 5. Send claim-check reference (job_id) to async queue
-    dispatch(job.id, priority)
-
-    return JobCreateResponse(
-        job_id=job.id,
-        status=job.status,
-        message=f"Document successfully queued with '{priority}' priority.",
-    )
+    sent = dispatch(job.id, priority)
+    message = f"Document queued with '{priority}' priority."
+    if not sent:
+        message = "Document stored. The broker is unavailable and publication will be retried."
+    return JobCreateResponse(job_id=job.id, status=job.status, message=message)
 
 
 # --- Part 2 & 6: Job Tracking & History ---
 @router.get("", response_model=JobListResponse)
 def list_documents(
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(20, ge=1, le=500),
     offset: int = Query(0, ge=0),
+    status: JobStatus | None = None,
+    active: bool | None = None,
+    q: str | None = Query(None, max_length=255),
     db: Session = Depends(get_db),
 ):
-    total = db.query(DocumentJob).count()
+    query = db.query(DocumentJob)
+    if status is not None:
+        query = query.filter(DocumentJob.status == status)
+    if active is not None:
+        query = query.filter(DocumentJob.is_active == active)
+    if q:
+        query = query.filter(DocumentJob.filename.icontains(q, autoescape=True))
+    total = query.count()
     jobs = (
-        db.query(DocumentJob)
-        .order_by(DocumentJob.created_at.desc())
+        query.order_by(DocumentJob.created_at.desc(), DocumentJob.id)
         .offset(offset)
         .limit(limit)
         .all()
@@ -109,6 +125,41 @@ def get_job_status(job_id: uuid.UUID, db: Session = Depends(get_db)):
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+
+@router.get("/{job_id}/chunks", response_model=ChunkPage)
+def list_chunks(
+    job_id: uuid.UUID,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+):
+    if db.get(DocumentJob, job_id) is None:
+        raise HTTPException(404, "Document does not exist")
+    total = db.scalar(text("SELECT count(*) FROM chunks WHERE document_id=:id"), {"id": job_id})
+    rows = db.execute(text("""
+        SELECT id AS chunk_id, chunk_uid, chunk_index, char_start, char_end, text
+        FROM chunks WHERE document_id=:id ORDER BY chunk_index LIMIT :limit OFFSET :offset
+    """), {"id": job_id, "limit": limit, "offset": offset}).mappings().all()
+    return {"chunks": rows, "total": total}
+
+
+@router.post("/{job_id}/retry", response_model=JobCreateResponse, status_code=202)
+def retry_document(job_id: uuid.UUID, db: Session = Depends(get_db)):
+    job = db.query(DocumentJob).filter_by(id=job_id).with_for_update().one_or_none()
+    if job is None:
+        raise HTTPException(404, "Document does not exist")
+    if job.status != JobStatus.FAILED:
+        raise HTTPException(409, "Only failed documents can be retried")
+    job.status = JobStatus.QUEUED
+    job.stage = "QUEUED"
+    job.attempts = 0
+    job.generation += 1
+    job.lease = job.heartbeat_at = job.started_at = job.completed_at = job.error_message = None
+    priority, generation = job.priority, job.generation
+    db.commit()
+    dispatch(job_id, priority, generation)
+    return JobCreateResponse(job_id=job_id, status=JobStatus.QUEUED, message="Document queued for retry.")
 
 
 @router.get("/{job_id}/result", response_model=JobResultResponse)

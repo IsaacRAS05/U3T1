@@ -1,0 +1,12 @@
+.git
+.env*
+.cache
+.venv
+**/__pycache__
+**/*.pyc
+SimSCE_supervised_full
+corpus
+analysis/out
+bench/results
+bench/judge_*.csv
+bench/judging_pool_*.csv

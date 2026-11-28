@@ -1,5 +1,6 @@
 import os
 import tempfile
+from time import sleep
 from typing import Tuple, Dict, Any
 from PIL import Image, UnidentifiedImageError
 import chardet
@@ -159,12 +160,17 @@ def process_document(job_id, generation=0):
         job = db.get(DocumentJob, job_id)
         file_key, mime_type = job.file_key, job.mime_type
         metadata = dict(job.metadata_info or {})
+        priority = job.priority
         attempt = job.attempts
+
+    debug_delay = int(os.getenv("PIPELINE_DEBUG_SLEEP_SECONDS", "0"))
 
     def stage(name):
         with SessionLocal.begin() as db:
             if not db.query(DocumentJob).filter_by(id=job_id, lease=lease).update({"stage": name}):
                 raise RuntimeError("Worker lease expired")
+        if name == "EMBEDDING_OWN" and debug_delay > 0:
+            sleep(debug_delay)
 
     stop = Event()
     monitor = Thread(target=heartbeat, args=(stop, job_id, lease), daemon=True)
@@ -177,8 +183,9 @@ def process_document(job_id, generation=0):
         if not text.strip():
             raise DocumentProcessingError("No extractable text")
         items, vectors = indexing.prepare(text, stage)
+        stage("INSERTING")
         values = dict(stage="INDEXED", completed_at=func.now(), status=JobStatus.COMPLETED, extracted_text=text,
-                      metadata_info={**metadata, **extracted}, error_message=None)
+                      metadata_info={**metadata, **extracted, "chunk_count": len(items)}, error_message=None)
     except Exception as error:
         retry = attempt < 3 and not isinstance(error, DocumentProcessingError)
         values = dict(generation=generation + int(retry), stage="QUEUED" if retry else "FAILED", status=JobStatus.QUEUED if retry else JobStatus.FAILED, error_message=str(error))
@@ -191,4 +198,4 @@ def process_document(job_id, generation=0):
         if updated and values["status"] == JobStatus.COMPLETED:
             indexing.insert(db, job_id, items, vectors)
     if updated and values["status"] == JobStatus.QUEUED:
-        dispatch(job_id, metadata.get("priority", "normal"), generation+1)
+        dispatch(job_id, priority, generation + 1)

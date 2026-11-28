@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+*.safetensors
+*.bin
+/SimSCE_supervised_full/
+/corpus/
+/bench/judge_*.csv
+/bench/judging_pool_*.csv
+/bench/results/*.npy
