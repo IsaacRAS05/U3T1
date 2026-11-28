@@ -1,0 +1,135 @@
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: doc_intelligence
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d doc_intelligence"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r5@sha256:6dabb4a2088c9a79908de3bc05f4586c23ad2182c8908e7e3acbf61c1467fb20
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminpassword
+    volumes:
+      - minio_data:/bitnami/minio/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+  api:
+    image: document-intelligence-app:u3t01
+    build:
+      context: .
+      dockerfile: dockerfile
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      - LLM_BASE_URL=${LLM_BASE_URL:-}
+      - LLM_MODEL=${LLM_MODEL:-}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - AGENT_RETRIEVAL_MODEL=${AGENT_RETRIEVAL_MODEL:-own}
+      - OMP_NUM_THREADS=2
+      - TOKENIZERS_PARALLELISM=false
+      - HF_HOME=/cache/huggingface
+      - OWN_MODEL_PATH=/models/own
+      - DATABASE_URL=postgresql+psycopg://user:password@db:5432/doc_intelligence
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_URL=minio:9000
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadminpassword
+      - MINIO_BUCKET_NAME=documents
+    volumes:
+      - ./app:/app/app
+      - ${OWN_MODEL_DIR:-./SimSCE_supervised_full}:/models/own:ro
+      - ./.cache/huggingface:/cache/huggingface
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker: &worker
+    image: document-intelligence-app:u3t01
+    restart: unless-stopped
+    command: celery -A app.worker.celery_app worker --loglevel=info -Q doc_high,doc_normal,doc_low,doc_pipeline -c 1
+    environment:
+      - OMP_NUM_THREADS=2
+      - TOKENIZERS_PARALLELISM=false
+      - HF_HOME=/cache/huggingface
+      - OWN_MODEL_PATH=/models/own
+      - DATABASE_URL=postgresql+psycopg://user:password@db:5432/doc_intelligence
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_URL=minio:9000
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadminpassword
+      - MINIO_BUCKET_NAME=documents
+    volumes:
+      - ./app:/app/app
+      - ${OWN_MODEL_DIR:-./SimSCE_supervised_full}:/models/own:ro
+      - ./.cache/huggingface:/cache/huggingface
+    depends_on:
+      api:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  reaper:
+    <<: *worker
+    command: python -m app.reaper
+
+  flower:
+    image: mher/flower:2.0.1
+    restart: unless-stopped
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - FLOWER_PORT=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redis_data:
+  minio_data:

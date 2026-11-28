@@ -1,0 +1,33 @@
+# FastAPI & Web Server
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
+pydantic==2.14.4
+
+# Database & Storage
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+minio==7.2.20
+
+# Distributed Queue & Broker
+celery==5.7.0
+redis==8.2.0
+
+# Document Intelligence & Parsing
+PyMuPDF==2.2
+pytesseract==0.3.13
+Pillow==13.0.0
+chardet==7.7.0
+
+# Optional Monitoring
+flower==2.2.0
+
+# Testing & Utilities
+pytest==9.2.0
+httpx==0.29.0
+python-dotenv==1.2.4
+# U3T01 sentence encoders and OpenAI-compatible tool client
+sentence-transformers==5.7.0
+transformers==5.17.0
+torch==2.11.0
+openai==1.109.1
