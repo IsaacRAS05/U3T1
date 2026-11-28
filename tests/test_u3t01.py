@@ -5,6 +5,8 @@ import numpy as np
 
 from app.chunking import chunks
 from app.embedding.encoder import encode_documents, encode_queries
+from app.search import search_sql
+from bench.merge_judgments import agreement
 from bench.score import metrics
 
 
@@ -49,6 +51,24 @@ class RetrievalTests(unittest.TestCase):
         self.assertLess(result["ndcg@10"],1)
         with self.assertRaises(ValueError):
             metrics(hits,{"a":0})
+
+
+    def test_search_uses_only_registered_tables_and_filters_lifecycle(self):
+        for key in ("own", "sym", "e5"):
+            sql = search_sql(key)
+            self.assertIn(f"FROM embeddings_{key}", sql)
+            self.assertIn("d.is_active", sql)
+            self.assertIn("COMPLETED", sql)
+            self.assertNotIn("d.is_active", search_sql(key, active_only=False))
+        with self.assertRaises(ValueError):
+            search_sql("e5_swapped")
+
+    def test_judge_agreement(self):
+        first = dict(a="0", b="1", c="2", d="2")
+        second = dict(a="0", b="1", c="1", d="2")
+        observed, kappa = agreement(first, second)
+        self.assertEqual(observed, 0.75)
+        self.assertAlmostEqual(kappa, 7 / 11)
 
 
 if __name__=="__main__":

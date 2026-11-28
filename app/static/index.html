@@ -30,6 +30,8 @@
     }
   </script>
   <style>
+    [hidden] { display: none !important; }
+    nav button[aria-pressed="true"] { color: #4338ca; font-weight: 700; }
     .glass-card {
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
@@ -318,7 +320,7 @@
 
           if (statusData.status === "COMPLETED") {
             clearInterval(activePollInterval);
-            fetchResult(jobId, filename);
+            if (!inspectedJob || inspectedJob === jobId) fetchResult(jobId, filename);
             fetchRecentJobs();
           } else if (statusData.status === "FAILED") {
             clearInterval(activePollInterval);

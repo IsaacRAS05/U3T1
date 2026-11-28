@@ -2,11 +2,12 @@
 import json
 import os
 import re
+from time import perf_counter
 from pathlib import Path
 from app.search import search
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8").strip()
-TOOL = {"type": "function", "function": {"name": "search_corpus", "description": "Search the active document collection",
+TOOL = {"type": "function", "function": {"name": "search_corpus", "description": "Search active documents with a specific, self-contained query in the language of the collection.",
         "parameters": {"type": "object", "properties": {"query": {"type": "string"}},
                        "required": ["query"], "additionalProperties": False}}}
 
@@ -24,7 +25,9 @@ def settings():
 
 
 def ask(db, question, client=None):
+    start = perf_counter()
     cfg = settings()
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     if client is None and not cfg["enabled"]:
         raise ValueError("Configure LLM_MODEL and LLM_API_KEY in .env to enable the agent")
     if client is None:
@@ -42,15 +45,22 @@ def ask(db, question, client=None):
         response = client.chat.completions.create(model=cfg["model"] or "offline-test", messages=history,
                                                   temperature=cfg["temperature"],
                                                   max_tokens=700, **options)
+        tokens = getattr(response, "usage", None)
+        if tokens is not None:
+            for key in usage:
+                usage[key] += getattr(tokens, key, 0) or 0
         message = response.choices[0].message
         if not message.tool_calls or not allowed:
             answer = message.content or ""
-            references = set(re.findall(r"\[[^\[\]\n]+ · chunk \d+ \(#\d+\)\]", answer))
-            if not references or not references.issubset(valid):
-                references = set()
+            references = set(re.findall(r"\[[^\[\]\n]* · chunk [^\[\]\n]+\]", answer))
+            invalid = sorted(references - valid.keys())
+            verified = bool(references and not invalid)
+            if not verified:
                 answer = "I could not verify a cited answer from the retrieved passages."
-            return {"answer": answer, "trace": trace,
-                    "citations": [valid[cite] for cite in sorted(references)]}
+            return {"answer": answer, "trace": trace, "citations_valid": verified,
+                    "invalid_citations": invalid, "usage": usage, "settings": cfg,
+                    "latency_ms": (perf_counter() - start) * 1000,
+                    "citations": [valid[cite] for cite in sorted(references)] if verified else []}
         history.append(message.model_dump(exclude_none=True))
         for call in message.tool_calls:
             result = "Tool-call limit reached"
@@ -68,9 +78,10 @@ def ask(db, question, client=None):
                         cite = f"[{row['filename']} · chunk {row['chunk_index']} (#{row['chunk_id']})]"
                         valid[cite] = dict(citation=cite, document_id=str(row["document_id"]),
                                            chunk_index=row["chunk_index"])
-                        passages.append(dict(citation=cite, text=row["text"]))
-                    trace.append(dict(query=query, sources=[p["citation"] for p in passages]))
-                    result = json.dumps(passages)
+                        passages.append(dict(citation=cite, text=row["text"], score=row["score"]))
+                    trace.append(dict(query=query, sources=[p["citation"] for p in passages],
+                                      scores=[p["score"] for p in passages]))
+                    result = json.dumps(passages) if passages else "No active passages matched the query."
                 except (KeyError, ValueError, TypeError) as error:
                     result = str(error)
             history.append({"role": "tool", "tool_call_id": call.id, "content": result})
