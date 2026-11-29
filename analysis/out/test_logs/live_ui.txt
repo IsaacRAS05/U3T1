@@ -1,0 +1,9 @@
+2026-11-28T20:24:34.590Z upload "ui-smoke-1795897473801.txt · Queued"
+2026-11-28T20:24:35.513Z processing badge "EMBEDDING_OWN"
+2026-11-28T20:24:42.536Z completed list entry "ui-smoke-1795897473801.txt · COMPLETED · INDEXED · normal · Active · 31 chunks · 11/28/2026, 2:24:34 PM\n\nView text\nView chunks\nDeactivate\nDelete"
+2026-11-28T20:24:42.537Z model selector ["own","sym","e5"]
+2026-11-28T20:24:42.644Z search fixture visible = true "1. ui-smoke-1795897473801.txt · chunk 12 · 0.8853"
+2026-11-28T20:24:42.858Z search fixture visible = false "1. python-3.13.9-stdlib.txt · chunk 25 · 0.2305"
+2026-11-28T20:24:43.072Z search fixture visible = true "1. ui-smoke-1795897473801.txt · chunk 12 · 0.8853"
+2026-11-28T20:24:43.187Z fixture removed from document list "ui-smoke-1795897473801.txt"
+RESULT: PASS

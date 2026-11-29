@@ -1,0 +1,166 @@
+{
+  "status": "PASS",
+  "active_documents": 16,
+  "chapters": [
+    {
+      "filename": "python-3.13.9-appendix.txt",
+      "status": "COMPLETED",
+      "chunks": 17,
+      "unique_chunks": 17,
+      "own": 17,
+      "sym": 17,
+      "e5": 17,
+      "sha256": "dcc0bd0abc473cdc20800b2801e782b9b54ce42beff0417de116eb7d31b715b2"
+    },
+    {
+      "filename": "python-3.13.9-appetite.txt",
+      "status": "COMPLETED",
+      "chunks": 11,
+      "unique_chunks": 11,
+      "own": 11,
+      "sym": 11,
+      "e5": 11,
+      "sha256": "5c702417adf83dd3e7ac86895b3725222baeb633a81fbea4312b38d2157c64b2"
+    },
+    {
+      "filename": "python-3.13.9-classes.txt",
+      "status": "COMPLETED",
+      "chunks": 98,
+      "unique_chunks": 98,
+      "own": 98,
+      "sym": 98,
+      "e5": 98,
+      "sha256": "66695a8d3f6d545ca2977fb6461ef37846edab327730570277488610ff5f1780"
+    },
+    {
+      "filename": "python-3.13.9-controlflow.txt",
+      "status": "COMPLETED",
+      "chunks": 120,
+      "unique_chunks": 120,
+      "own": 120,
+      "sym": 120,
+      "e5": 120,
+      "sha256": "78825ebcb8fc47647be72c3942cd74fe07c370e464236bba3400a900383b3a45"
+    },
+    {
+      "filename": "python-3.13.9-datastructures.txt",
+      "status": "COMPLETED",
+      "chunks": 83,
+      "unique_chunks": 83,
+      "own": 83,
+      "sym": 83,
+      "e5": 83,
+      "sha256": "24166bde6bd5cf3bcb276b7ec014c935a48afec05d04a9649a419635508b86ae"
+    },
+    {
+      "filename": "python-3.13.9-errors.txt",
+      "status": "COMPLETED",
+      "chunks": 73,
+      "unique_chunks": 73,
+      "own": 73,
+      "sym": 73,
+      "e5": 73,
+      "sha256": "d95c6f3ee7a82633c9e2a0883bef0c93bd45d6728e291cbe4dc47edc2156adec"
+    },
+    {
+      "filename": "python-3.13.9-floatingpoint.txt",
+      "status": "COMPLETED",
+      "chunks": 43,
+      "unique_chunks": 43,
+      "own": 43,
+      "sym": 43,
+      "e5": 43,
+      "sha256": "d36487584fd15edb38ac9f31e0910a0db1d02bd5dc1aa9381355be7cf3a54302"
+    },
+    {
+      "filename": "python-3.13.9-inputoutput.txt",
+      "status": "COMPLETED",
+      "chunks": 65,
+      "unique_chunks": 65,
+      "own": 65,
+      "sym": 65,
+      "e5": 65,
+      "sha256": "b2295572a0651742d6f2e1243e34561ef7e8ddac0b6a2748a47abbfc0246feb9"
+    },
+    {
+      "filename": "python-3.13.9-interactive.txt",
+      "status": "COMPLETED",
+      "chunks": 6,
+      "unique_chunks": 6,
+      "own": 6,
+      "sym": 6,
+      "e5": 6,
+      "sha256": "168212590adc3f963cd740a3d92dc2774850214f0cced37e7935f5296c04feb6"
+    },
+    {
+      "filename": "python-3.13.9-interpreter.txt",
+      "status": "COMPLETED",
+      "chunks": 19,
+      "unique_chunks": 19,
+      "own": 19,
+      "sym": 19,
+      "e5": 19,
+      "sha256": "045b1ae6c844992eccb3b3bc3aa3373908597957824e47ed9c8a93c15b83e17a"
+    },
+    {
+      "filename": "python-3.13.9-introduction.txt",
+      "status": "COMPLETED",
+      "chunks": 57,
+      "unique_chunks": 57,
+      "own": 57,
+      "sym": 57,
+      "e5": 57,
+      "sha256": "bcacf782573b054e5c629ce3dd52cf8dbe10a4b0ca25fb53433dde57d7a56a41"
+    },
+    {
+      "filename": "python-3.13.9-modules.txt",
+      "status": "COMPLETED",
+      "chunks": 93,
+      "unique_chunks": 93,
+      "own": 93,
+      "sym": 93,
+      "e5": 93,
+      "sha256": "744978344da3b7f9f77885ce55ce5d7a5befbc0a31943cfdb3d1e7203ed21f9a"
+    },
+    {
+      "filename": "python-3.13.9-stdlib2.txt",
+      "status": "COMPLETED",
+      "chunks": 49,
+      "unique_chunks": 49,
+      "own": 49,
+      "sym": 49,
+      "e5": 49,
+      "sha256": "7aa924ebd8113eaae056a93ca1eb16e9f4701da663b60f2273ad20c1f9b74f29"
+    },
+    {
+      "filename": "python-3.13.9-stdlib.txt",
+      "status": "COMPLETED",
+      "chunks": 39,
+      "unique_chunks": 39,
+      "own": 39,
+      "sym": 39,
+      "e5": 39,
+      "sha256": "4eebc11135b7ad295236283422e60c5ab52ab7084922c7c109bbe6ec2984dfd3"
+    },
+    {
+      "filename": "python-3.13.9-venv.txt",
+      "status": "COMPLETED",
+      "chunks": 21,
+      "unique_chunks": 21,
+      "own": 21,
+      "sym": 21,
+      "e5": 21,
+      "sha256": "45b8b6a461189d453d734ffa3d82ffff01a8d55d761b75e3c9c25e0462837970"
+    },
+    {
+      "filename": "python-3.13.9-whatnow.txt",
+      "status": "COMPLETED",
+      "chunks": 9,
+      "unique_chunks": 9,
+      "own": 9,
+      "sym": 9,
+      "e5": 9,
+      "sha256": "afc1e606add85992f8de58b11b4f6bed84d6d45aaa0ea0148b9a8cb59fd74c5d"
+    }
+  ]
+}

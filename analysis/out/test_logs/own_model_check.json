@@ -1,0 +1,79 @@
+{
+  "model_path": "/models/own",
+  "missing_files": [],
+  "weight_bytes": 437951304,
+  "sha256": "1475ec5620dae7303a555bad9942f67b009cc7e6ff596eb79d586b0b95aeb260",
+  "versions": {
+    "sentence-transformers": "5.7.0",
+    "transformers": "5.17.0",
+    "torch": "2.11.0+cpu"
+  },
+  "modules": [
+    "Transformer",
+    "Pooling"
+  ],
+  "dimension": 768,
+  "original_max_seq_length": 128,
+  "effective_max_seq_length": 128,
+  "spanish_wordpieces": [
+    "can",
+    "##cion",
+    "mas",
+    "rapid",
+    "##a"
+  ],
+  "tokens_per_word": {
+    "en": 1.2,
+    "es": 1.6666666666666667
+  },
+  "raw_norms": [
+    9.680802345275879,
+    10.157797813415527,
+    9.423635482788086,
+    10.047362327575684
+  ],
+  "unit_norms": [
+    1.0,
+    1.0,
+    0.9999999403953552,
+    0.9999999403953552
+  ],
+  "weather_cosines": [
+    0.8317186832427979,
+    0.47007715702056885
+  ],
+  "weather_within_card_tolerance": true,
+  "sanity_pairs": [
+    {
+      "texts": [
+        "The weather is lovely today.",
+        "It's so sunny outside!",
+        "He drove to the stadium."
+      ],
+      "related": 0.8317187428474426,
+      "unrelated": 0.4700770676136017,
+      "ordered": true
+    },
+    {
+      "texts": [
+        "The shop closes at six.",
+        "The store shuts at 6 pm.",
+        "Ice floats on water."
+      ],
+      "related": 0.8831629753112793,
+      "unrelated": 0.36930346488952637,
+      "ordered": true
+    },
+    {
+      "texts": [
+        "A cat slept on the sofa.",
+        "A kitten napped on the couch.",
+        "He fixed his bike."
+      ],
+      "related": 0.8713341951370239,
+      "unrelated": 0.2147059440612793,
+      "ordered": true
+    }
+  ],
+  "status": "PASS"
+}

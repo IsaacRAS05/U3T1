@@ -1,0 +1,18 @@
+ Container u3t1-api-run-319a07d84f08 Creating 
+ Container u3t1-api-run-319a07d84f08 Created 
+test_forces_final_answer_at_tool_cap (test_agent.AgentTests.test_forces_final_answer_at_tool_cap) ... ok
+test_one_or_two_searches_then_valid_citation (test_agent.AgentTests.test_one_or_two_searches_then_valid_citation) ... ok
+test_rejects_forged_reference_alongside_valid_reference (test_agent.AgentTests.test_rejects_forged_reference_alongside_valid_reference) ... ok
+test_rejects_malformed_unknown_and_empty_searches (test_agent.AgentTests.test_rejects_malformed_unknown_and_empty_searches) ... ok
+test_uncited_direct_answer_is_withheld (test_agent.AgentTests.test_uncited_direct_answer_is_withheld) ... ok
+test_scoring_requires_frozen_inputs_and_writes_all_five_configurations (test_benchmark.BenchmarkTests.test_scoring_requires_frozen_inputs_and_writes_all_five_configurations) ... ok
+test_graded_metrics (test_u3t01.RetrievalTests.test_graded_metrics) ... ok
+test_judge_agreement (test_u3t01.RetrievalTests.test_judge_agreement) ... ok
+test_offsets_progress_and_bounds (test_u3t01.RetrievalTests.test_offsets_progress_and_bounds) ... ok
+test_role_prefixes (test_u3t01.RetrievalTests.test_role_prefixes) ... ok
+test_search_uses_only_registered_tables_and_filters_lifecycle (test_u3t01.RetrievalTests.test_search_uses_only_registered_tables_and_filters_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.036s
+
+OK

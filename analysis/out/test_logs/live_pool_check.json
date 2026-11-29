@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "approved_queries": 21,
+  "rows_per_judge": 514,
+  "per_query": {
+    "Q001": 19,
+    "Q002": 28,
+    "Q003": 23,
+    "Q004": 22,
+    "Q005": 18,
+    "Q006": 27,
+    "Q007": 23,
+    "Q008": 24,
+    "Q009": 22,
+    "Q010": 23,
+    "Q011": 23,
+    "Q012": 25,
+    "Q013": 29,
+    "Q014": 25,
+    "Q015": 22,
+    "Q016": 23,
+    "Q017": 27,
+    "Q018": 30,
+    "Q019": 25,
+    "Q020": 27,
+    "Q023": 29
+  },
+  "rankings": 1050,
+  "sheet": "judging_pool_5b8bbfeefab8.csv",
+  "copies": [
+    "bench/judge_a.csv",
+    "bench/judge_b.csv"
+  ],
+  "sha256": "22fd5da116cd161f645223d775a86b0bf25a9bb3e3e603930686171873271ba2"
+}

@@ -7,12 +7,10 @@ from statistics import mean
 from bench.score import read, write
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "bench/results"
-
-
-def main():
-    rows = read(OUT/"per_query.csv")
-    queries = {q["query_id"]:q for q in read(ROOT/"bench/queries.csv")}
+def main(root=ROOT):
+    out = root / "bench/results"
+    rows = read(out/"per_query.csv")
+    queries = {q["query_id"]:q for q in read(root/"bench/queries.csv")}
     groups=defaultdict(list)
     scores={}
     for row in rows:
@@ -20,9 +18,9 @@ def main():
         for dim in ("length_bucket","qtype","lang"):
             groups[row["config"],dim,queries[qid][dim]].append(float(row["ndcg@10"]))
         scores[row["config"],qid]=float(row["ndcg@10"])
-    write(OUT/"slices.csv",[dict(config=c,dimension=d,slice=s,n=len(values),ndcg_at_10=mean(values))
+    write(out/"slices.csv",[dict(config=c,dimension=d,slice=s,n=len(values),ndcg_at_10=mean(values))
                             for (c,d,s),values in sorted(groups.items())])
-    write(OUT/"e5_wrong_cost.csv",[dict(query_id=q,config=k,
+    write(out/"e5_wrong_cost.csv",[dict(query_id=q,config=k,
         ndcg_at_10_loss=scores["e5",q]-scores[k,q])
         for k,q in scores if k in ("e5_noprefix","e5_swapped")])
     differences = []
@@ -34,15 +32,15 @@ def main():
         differences.append(dict(config=variant, mean_loss=float(values.mean()), ci_low=float(lower),
                                 ci_high=float(upper), queries_hurt=int((values > 0).sum()),
                                 tied=int((values == 0).sum()), queries_helped=int((values < 0).sum())))
-    write(OUT/"e5_wrong_summary.csv", differences)
+    write(out/"e5_wrong_summary.csv", differences)
 
-    frozen = {row["chunk_uid"]: row for row in map(json.loads, (ROOT/"bench/chunks.jsonl").read_text().splitlines())}
+    frozen = {row["chunk_uid"]: row for row in map(json.loads, (root/"bench/chunks.jsonl").read_text().splitlines())}
     relevant = defaultdict(dict)
-    for row in read(ROOT/"bench/qrels.csv"):
+    for row in read(root/"bench/qrels.csv"):
         if int(row["relevance"]) > 0:
             relevant[row["query_id"]][row["chunk_uid"]] = int(row["relevance"])
     ranked = defaultdict(list)
-    for hit in read(OUT/"rankings.csv"):
+    for hit in read(out/"rankings.csv"):
         ranked[hit["config"], hit["query_id"]].append(hit)
     cases = []
     for (config, qid), hits in ranked.items():
@@ -53,7 +51,7 @@ def main():
         if missed:
             cases.append(dict(config=config, query_id=qid, question=queries[qid]["text"], expected=missed,
                               top_three=[{**frozen[row["chunk_uid"]], **row} for row in hits[:3]]))
-    (OUT/"failure_candidates.json").write_text(json.dumps(cases, indent=2) + "\n")
+    (out/"failure_candidates.json").write_text(json.dumps(cases, indent=2) + "\n")
 
 
 if __name__=="__main__":

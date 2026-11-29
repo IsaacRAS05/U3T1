@@ -1,0 +1,247 @@
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.96kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from dockerfile
+#2 transferring dockerfile: 916B done
+#2 DONE 0.0s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+#3 DONE 0.0s
+
+#4 [api internal] load .dockerignore
+#4 transferring context: 190B done
+#4 DONE 0.0s
+
+#5 [reaper internal] load build context
+#5 transferring context: 2.40kB done
+#5 DONE 0.0s
+
+#6 [reaper 1/6] FROM docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+#6 resolve docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c done
+#6 DONE 0.0s
+
+#7 [worker 3/6] WORKDIR /app
+#7 CACHED
+
+#8 [worker 2/6] RUN apt-get update && apt-get install -y --no-install-recommends     tesseract-ocr     libtesseract-dev     gcc     libpq-dev     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [worker 5/6] RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 &&     pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [worker 4/6] COPY requirements.txt .
+#10 CACHED
+
+#11 [worker 6/6] COPY . .
+#11 CACHED
+
+#12 [reaper] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:9a27370db1bccfbe20b630a07faf17799853cd88a07d04d12839827149e862a0 done
+#12 exporting config sha256:0be0788d306ecb05d1d3c1ea31786d783c649f8446a31431900f279ad0ac5ad4 done
+#12 exporting attestation manifest sha256:440a3ee07280e4d4e36f29f2976971b1777db27d8f6275289d9bb7bee3dfc7b1 0.0s done
+#12 exporting manifest list sha256:cc2969a7147e4ed3fe4dad47afd7ab2744c2af248c23750c3c2f68fc1bbdf303 done
+#12 naming to docker.io/library/document-intelligence-app:u3t01 done
+#12 unpacking to docker.io/library/document-intelligence-app:u3t01 done
+#12 DONE 0.1s
+
+#13 [worker] exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:af093249a66c1702e9c843fb78704ad03954e7296c9c7b7ae0db77d9fe2fed02 done
+#13 exporting config sha256:22eff3716eebf19774eff4e3d4e0da212340573c4c5e8ae7f04d0225c447ce4e done
+#13 exporting attestation manifest sha256:3761bb83c918857bbb94904f029addf6ee177530e8e3c293bae7c41f6a9c4e17 0.0s done
+#13 exporting manifest list sha256:45f56b71963e491dea5834951bf9e0d3d767947d97f8aca35104517df3e6eca6 done
+#13 naming to docker.io/library/document-intelligence-app:u3t01 done
+#13 unpacking to docker.io/library/document-intelligence-app:u3t01 done
+#13 DONE 0.1s
+
+#14 [api] exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:71707b261a1d45f9416f3373b60e1650b3c1581b5171d16956dcbbd92cebcae3 done
+#14 exporting config sha256:2782142c7d20bb37349f22ac181240e92f82717b54e0d85c96b0f189e3abfd40 done
+#14 exporting attestation manifest sha256:d3efe6ba4e09e10b418998f1cae111fd68d20f33be604d5294f1bde30ae733aa 0.0s done
+#14 exporting manifest list sha256:d0c43e565282fb8894222b4e7b525db928b1b7e99c9f4e06f8684989b6f894b4 done
+#14 naming to docker.io/library/document-intelligence-app:u3t01 done
+#14 unpacking to docker.io/library/document-intelligence-app:u3t01 done
+#14 DONE 0.1s
+
+#15 [migrate] exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:a438d320c8f72e60980a9684de49ade888bbf8bd709c85b3075c70969c246cee done
+#15 exporting config sha256:c3fbf05811e4fa08abe4b426f4be155f68b0d3d81e762f3256322311d18bb6ef done
+#15 exporting attestation manifest sha256:b4f64f5dd2211a96c5ed18c788b1364726220f8ef4134160aeb61c8736735ead 0.0s done
+#15 exporting manifest list sha256:a23fc16500f41809651fbd7ef06178b3dca685789c494ff71e55238bd55e5469 0.0s done
+#15 naming to docker.io/library/document-intelligence-app:u3t01 done
+#15 unpacking to docker.io/library/document-intelligence-app:u3t01 done
+#15 DONE 0.1s
+
+#16 [reaper] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [api] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#18 [worker] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [migrate] resolving provenance for metadata file
+#19 DONE 0.0s
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Network u3t01-test-evidence_default Creating 
+ Network u3t01-test-evidence_default Creating 
+ Network u3t01-test-evidence_default Created 
+ Network u3t01-test-evidence_default Created 
+ Container u3t01-test-evidence-minio-1 Creating 
+ Container u3t01-test-evidence-db-1 Creating 
+ Container u3t01-test-evidence-redis-1 Creating 
+ Container u3t01-test-evidence-minio-1 Created 
+ Container u3t01-test-evidence-db-1 Created 
+ Container u3t01-test-evidence-migrate-1 Creating 
+ Container u3t01-test-evidence-redis-1 Created 
+ Container u3t01-test-evidence-flower-1 Creating 
+ Container u3t01-test-evidence-migrate-1 Created 
+ Container u3t01-test-evidence-worker-1 Creating 
+ Container u3t01-test-evidence-reaper-1 Creating 
+ Container u3t01-test-evidence-api-1 Creating 
+ Container u3t01-test-evidence-flower-1 Created 
+ Container u3t01-test-evidence-reaper-1 Created 
+ Container u3t01-test-evidence-api-1 Created 
+ Container u3t01-test-evidence-worker-1 Created 
+ Container u3t01-test-evidence-minio-1 Starting 
+ Container u3t01-test-evidence-db-1 Starting 
+ Container u3t01-test-evidence-redis-1 Starting 
+ Container u3t01-test-evidence-minio-1 Started 
+ Container u3t01-test-evidence-db-1 Started 
+ Container u3t01-test-evidence-minio-1 Waiting 
+ Container u3t01-test-evidence-db-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Started 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-minio-1 Healthy 
+ Container u3t01-test-evidence-db-1 Healthy 
+ Container u3t01-test-evidence-migrate-1 Starting 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-flower-1 Starting 
+ Container u3t01-test-evidence-migrate-1 Started 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-migrate-1 Waiting 
+ Container u3t01-test-evidence-migrate-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-migrate-1 Waiting 
+ Container u3t01-test-evidence-flower-1 Started 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-migrate-1 Exited 
+ Container u3t01-test-evidence-migrate-1 Exited 
+ Container u3t01-test-evidence-migrate-1 Exited 
+ Container u3t01-test-evidence-api-1 Starting 
+ Container u3t01-test-evidence-reaper-1 Starting 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-api-1 Started 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-reaper-1 Started 
+ Container u3t01-test-evidence-minio-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-reaper-1 Waiting 
+ Container u3t01-test-evidence-db-1 Waiting 
+ Container u3t01-test-evidence-worker-1 Waiting 
+ Container u3t01-test-evidence-api-1 Waiting 
+ Container u3t01-test-evidence-flower-1 Waiting 
+ Container u3t01-test-evidence-migrate-1 Waiting 
+ Container u3t01-test-evidence-flower-1 Healthy 
+ Container u3t01-test-evidence-migrate-1 Exited 
+ Container u3t01-test-evidence-minio-1 Healthy 
+ Container u3t01-test-evidence-db-1 Healthy 
+ Container u3t01-test-evidence-reaper-1 Healthy 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-worker-1 Healthy 
+ Container u3t01-test-evidence-api-1 Healthy 
+ Container u3t01-test-evidence-worker-1 Recreate 
+ Container u3t01-test-evidence-worker-1 Recreated 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-worker-1 Killing 
+ Container u3t01-test-evidence-worker-1 Killed 
+ Container u3t01-test-evidence-worker-1 Recreate 
+ Container u3t01-test-evidence-worker-1 Recreated 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-worker-1 Recreate 
+ Container u3t01-test-evidence-worker-1 Recreated 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-worker-1 Killing 
+ Container u3t01-test-evidence-worker-1 Killed 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-worker-1 Killing 
+ Container u3t01-test-evidence-worker-1 Killed 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+ Container u3t01-test-evidence-worker-1 Killing 
+ Container u3t01-test-evidence-worker-1 Killed 
+ Container u3t01-test-evidence-redis-1 Stopping 
+ Container u3t01-test-evidence-redis-1 Stopped 
+ Container u3t01-test-evidence-minio-1 Running 
+ Container u3t01-test-evidence-db-1 Running 
+ Container u3t01-test-evidence-reaper-1 Running 
+ Container u3t01-test-evidence-redis-1 Starting 
+ Container u3t01-test-evidence-minio-1 Waiting 
+ Container u3t01-test-evidence-db-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Started 
+ Container u3t01-test-evidence-db-1 Healthy 
+ Container u3t01-test-evidence-minio-1 Healthy 
+ Container u3t01-test-evidence-migrate-1 Starting 
+ Container u3t01-test-evidence-migrate-1 Started 
+ Container u3t01-test-evidence-migrate-1 Waiting 
+ Container u3t01-test-evidence-redis-1 Waiting 
+ Container u3t01-test-evidence-migrate-1 Exited 
+ Container u3t01-test-evidence-redis-1 Healthy 
+ Container u3t01-test-evidence-worker-1 Recreate 
+ Container u3t01-test-evidence-worker-1 Recreated 
+ Container u3t01-test-evidence-worker-1 Starting 
+ Container u3t01-test-evidence-worker-1 Started 
+RESULT: PASS
+ Container u3t01-test-evidence-worker-1 Stopping 
+ Container u3t01-test-evidence-api-1 Stopping 
+ Container u3t01-test-evidence-flower-1 Stopping 
+ Container u3t01-test-evidence-reaper-1 Stopping 
+ Container u3t01-test-evidence-flower-1 Stopped 
+ Container u3t01-test-evidence-flower-1 Removing 
+ Container u3t01-test-evidence-flower-1 Removed 
+ Container u3t01-test-evidence-api-1 Stopped 
+ Container u3t01-test-evidence-api-1 Removing 
+ Container u3t01-test-evidence-api-1 Removed 
+ Container u3t01-test-evidence-worker-1 Stopped 
+ Container u3t01-test-evidence-worker-1 Removing 
+ Container u3t01-test-evidence-worker-1 Removed 
+ Container u3t01-test-evidence-reaper-1 Stopped 
+ Container u3t01-test-evidence-reaper-1 Removing 
+ Container u3t01-test-evidence-reaper-1 Removed 
+ Container u3t01-test-evidence-migrate-1 Stopping 
+ Container u3t01-test-evidence-redis-1 Stopping 
+ Container u3t01-test-evidence-migrate-1 Stopped 
+ Container u3t01-test-evidence-migrate-1 Removing 
+ Container u3t01-test-evidence-migrate-1 Removed 
+ Container u3t01-test-evidence-minio-1 Stopping 
+ Container u3t01-test-evidence-db-1 Stopping 
+ Container u3t01-test-evidence-minio-1 Stopped 
+ Container u3t01-test-evidence-minio-1 Removing 
+ Container u3t01-test-evidence-minio-1 Removed 
+ Container u3t01-test-evidence-redis-1 Stopped 
+ Container u3t01-test-evidence-redis-1 Removing 
+ Container u3t01-test-evidence-redis-1 Removed 
+ Container u3t01-test-evidence-db-1 Stopped 
+ Container u3t01-test-evidence-db-1 Removing 
+ Container u3t01-test-evidence-db-1 Removed 
+ Network u3t01-test-evidence_default Removing 
+ Network u3t01-test-evidence_default Removed 

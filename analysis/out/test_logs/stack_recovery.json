@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "evidence": {
+    "recovered_index": {
+      "raw_object_bytes": 158,
+      "chunks": [
+        [
+          10,
+          "(0,10)",
+          "843"
+        ]
+      ],
+      "own": [
+        [
+          10,
+          "(0,10)",
+          "843"
+        ]
+      ],
+      "sym": [
+        [
+          10,
+          "(1,5)",
+          "843"
+        ]
+      ],
+      "e5": [
+        [
+          10,
+          "(0,10)",
+          "843"
+        ]
+      ]
+    },
+    "exhausted": {
+      "job_id": "e5661012-fb66-43c7-a3a3-f491577d3c95",
+      "status": "FAILED",
+      "filename": "verification-20c16125-c379-4d4b-b9ab-7a31f1a59c55.txt",
+      "mime_type": "text/plain",
+      "priority": "normal",
+      "attempts": 3,
+      "started_at": "2026-11-28T20:17:06.013214Z",
+      "completed_at": null,
+      "stage": "FAILED",
+      "is_active": true,
+      "error_message": "Worker lease expired after three processing attempts.",
+      "created_at": "2026-11-28T20:16:15.364083Z",
+      "updated_at": "2026-11-28T20:17:27.228321Z",
+      "searchable": false,
+      "chunk_count": null,
+      "file_size_bytes": 158
+    },
+    "broker_recovery": {
+      "raw_object_bytes": 158,
+      "chunks": [
+        [
+          11,
+          "(0,11)",
+          "866"
+        ]
+      ],
+      "own": [
+        [
+          11,
+          "(0,11)",
+          "866"
+        ]
+      ],
+      "sym": [
+        [
+          11,
+          "(1,6)",
+          "866"
+        ]
+      ],
+      "e5": [
+        [
+          11,
+          "(0,11)",
+          "866"
+        ]
+      ]
+    }
+  }
+}

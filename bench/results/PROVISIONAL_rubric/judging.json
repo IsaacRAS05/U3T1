@@ -1,0 +1,36 @@
+{
+  "label_source": "provisional_rubric",
+  "human_judges": 0,
+  "agreement": null,
+  "judging_sheet_sha256": "22fd5da116cd161f645223d775a86b0bf25a9bb3e3e603930686171873271ba2",
+  "qrels_sha256": "9614321ade4470b12fdaf0fd0ae75174ba6989af0387915d78035ee20dc402e8",
+  "query_sha256": "d24ab0f4eb63a926b42f6738fe5d57fb55ba757869d93556c41b0d862d981a77",
+  "rankings_sha256": "f064243f49746ed324cfde632bf858dd8ac78c5b7247a106dad1f32c096e8a11",
+  "chunk_sha256": "3a04f316f4a0c35f46f5b7a26ad10400a8c3acbe720ba639187e5445ab401273",
+  "rubric_code_sha256": "6c10ef945eb2202f15ca71a3f54b9ad2c4e5fb9d9e0b0e83cd802360e53d8a28",
+  "label_counts": {
+    "0": 379,
+    "1": 94,
+    "2": 41
+  },
+  "full_credit_queries": [
+    "Q001",
+    "Q003",
+    "Q004",
+    "Q005",
+    "Q007",
+    "Q008",
+    "Q009",
+    "Q010",
+    "Q012",
+    "Q013",
+    "Q014",
+    "Q015",
+    "Q016",
+    "Q017",
+    "Q018",
+    "Q019",
+    "Q020",
+    "Q023"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "upload_http": 202,
+  "job": "d75b14f7-ac8c-4de5-b9bf-630476ccd001",
+  "stages": [
+    "PARSING",
+    "EMBEDDING_OWN",
+    "EMBEDDING_SYM",
+    "EMBEDDING_E5",
+    "INDEXED"
+  ],
+  "final_state": {
+    "job_id": "d75b14f7-ac8c-4de5-b9bf-630476ccd001",
+    "status": "COMPLETED",
+    "filename": "test-3e14b954-1931-458e-93ac-64c2ce6e2f29.txt",
+    "mime_type": "text/plain",
+    "priority": "normal",
+    "attempts": 1,
+    "started_at": "2026-11-28T20:20:05.195725Z",
+    "completed_at": "2026-11-28T20:20:07.648346Z",
+    "stage": "INDEXED",
+    "is_active": true,
+    "error_message": null,
+    "created_at": "2026-11-28T20:20:05.179955Z",
+    "updated_at": "2026-11-28T20:20:07.648346Z",
+    "searchable": true,
+    "chunk_count": 1,
+    "file_size_bytes": 98
+  },
+  "before": {
+    "chunks": [
+      [
+        3205,
+        "975",
+        "(0,1)"
+      ]
+    ],
+    "own": [
+      [
+        3205,
+        "975",
+        "(5,125)"
+      ]
+    ],
+    "sym": [
+      [
+        3205,
+        "975",
+        "(0,1)"
+      ]
+    ],
+    "e5": [
+      [
+        3205,
+        "975",
+        "(5,125)"
+      ]
+    ]
+  },
+  "after_activation": {
+    "chunks": [
+      [
+        3205,
+        "975",
+        "(0,1)"
+      ]
+    ],
+    "own": [
+      [
+        3205,
+        "975",
+        "(5,125)"
+      ]
+    ],
+    "sym": [
+      [
+        3205,
+        "975",
+        "(0,1)"
+      ]
+    ],
+    "e5": [
+      [
+        3205,
+        "975",
+        "(5,125)"
+      ]
+    ]
+  },
+  "after_deletion": {
+    "chunks": [],
+    "own": [],
+    "sym": [],
+    "e5": []
+  },
+  "raw_object_after_delete": "NoSuchKey",
+  "models": [
+    {
+      "key": "own",
+      "name": "Elpapudex/SimSCE_supervised_full",
+      "revision": "28285c2e67967644d8482b8b0dc95b1da23dc8fa",
+      "dimension": 768,
+      "query_prefix": "",
+      "passage_prefix": ""
+    },
+    {
+      "key": "sym",
+      "name": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "dimension": 384,
+      "query_prefix": "",
+      "passage_prefix": ""
+    },
+    {
+      "key": "e5",
+      "name": "intfloat/multilingual-e5-base",
+      "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+      "dimension": 768,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: "
+    }
+  ]
+}

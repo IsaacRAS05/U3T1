@@ -11,4 +11,5 @@ __pycache__/
 /corpus/
 /bench/judge_*.csv
 /bench/judging_pool_*.csv
+!/bench/judging_pool_5b8bbfeefab8.csv
 /bench/results/*.npy

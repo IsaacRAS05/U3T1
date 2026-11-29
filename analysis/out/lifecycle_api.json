@@ -1,0 +1,52 @@
+{
+  "fixture_bytes": 158,
+  "poll_interval_ms": 100,
+  "samples": [
+    {
+      "chunks": 1,
+      "retry_error": "No extractable text",
+      "upload_http_ms": 23.305415001232177,
+      "upload_to_completed_ms": 6638.52586899884,
+      "deactivate_http_ms": 4.671130001952406,
+      "reactivate_http_ms": 3.6369600020407233,
+      "delete_http_ms": 5.811258000903763,
+      "blank_upload_http_ms": 7.608768999489257,
+      "retry_http_ms": 16.131871998368297,
+      "retry_to_failed_ms": 18.652580001798924
+    },
+    {
+      "chunks": 1,
+      "retry_error": "No extractable text",
+      "upload_http_ms": 7.042787998216227,
+      "upload_to_completed_ms": 2305.052176998288,
+      "deactivate_http_ms": 3.99234799988335,
+      "reactivate_http_ms": 3.8719919975847006,
+      "delete_http_ms": 4.382078001071932,
+      "blank_upload_http_ms": 6.378931997460313,
+      "retry_http_ms": 7.129169000108959,
+      "retry_to_failed_ms": 114.06455799806281
+    },
+    {
+      "chunks": 1,
+      "retry_error": "No extractable text",
+      "upload_http_ms": 7.54637200225261,
+      "upload_to_completed_ms": 2511.4436779986136,
+      "deactivate_http_ms": 4.00371800060384,
+      "reactivate_http_ms": 3.470699000899913,
+      "delete_http_ms": 4.54569399880711,
+      "blank_upload_http_ms": 6.8387550018087495,
+      "retry_http_ms": 5.800376999104628,
+      "retry_to_failed_ms": 112.32129900236032
+    }
+  ],
+  "median_ms": {
+    "upload_http_ms": 7.54637200225261,
+    "upload_to_completed_ms": 2511.4436779986136,
+    "deactivate_http_ms": 4.00371800060384,
+    "reactivate_http_ms": 3.6369600020407233,
+    "delete_http_ms": 4.54569399880711,
+    "blank_upload_http_ms": 6.8387550018087495,
+    "retry_http_ms": 7.129169000108959,
+    "retry_to_failed_ms": 112.32129900236032
+  }
+}

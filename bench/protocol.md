@@ -6,4 +6,4 @@ Two team members should independently grade copies of the same unmodified sheet.
 
 Final scoring checks hashes of the approved questions, frozen passages, rankings and judging results. Regenerate the pool if the questions, documents, chunking or model configurations change. Graded nDCG@10 is the headline metric. Recall@5, Recall@10, Hit@1 and MRR@10 use relevance grades 1 and 2. The denominator of recall is the number of known relevant passages in the pool. Passages outside the pool are treated as unjudged and receive zero gain. Pooling can miss relevant material none of the systems retrieved.
 
-The current checkout has draft questions. Team approval and judgments are pending.
+The current pool uses team-approved queries `Q001`–`Q020` and `Q023`. Each local judge copy (`judge_a.csv` and `judge_b.csv`) contains the same 514 rows. Fill only `relevance`, including zeroes. Judges should not inspect `results/rankings.csv`, the query review, or each other's grades before returning their sheets.

@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdtempSync, rmSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ const chrome = spawn('google-chrome', ['--headless', '--disable-dev-shm-usage', 
 const name = `ui-smoke-${Date.now()}.txt`;
 const base = `http://127.0.0.1:${process.env.API_PORT || 8000}`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const screenshotDir = process.env.UI_SCREENSHOT_DIR;
 const log = (what, value) => console.log(new Date().toISOString(), what, JSON.stringify(value));
 let ws;
 try {
@@ -41,6 +42,12 @@ try {
     if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   };
+  async function screenshot(name) {
+    if (!screenshotDir) return;
+    mkdirSync(screenshotDir, {recursive: true});
+    const image = await command('Page.captureScreenshot', {format: 'png'});
+    writeFileSync(join(screenshotDir, name), Buffer.from(image.data, 'base64'));
+  }
   async function until(expression, timeout = 30000) {
     const end = Date.now() + timeout;
     while (Date.now() < end) {
@@ -53,6 +60,7 @@ try {
   const row = `[...document.querySelectorAll('[data-testid="document-row"]')].find(e=>e.innerText.includes(${JSON.stringify(name)}))`;
   const button = label => `([...(${row}).querySelectorAll('button')].find(b=>b.textContent===${JSON.stringify(label)})).click()`;
   await command('Page.enable');
+  await command('Emulation.setDeviceMetricsOverride', {width: 1440, height: 960, deviceScaleFactor: 1, mobile: false});
   await command('Page.navigate', {url:base});
   await until(`typeof handleFiles==='function' && document.querySelector('[data-testid="document-row"]')!==null`);
   await evaluate(`{
@@ -64,6 +72,7 @@ try {
   }`);
   log('upload', await until(`document.querySelector('#uploadResults').innerText.includes('Queued') && document.querySelector('#uploadResults').innerText`));
   log('processing badge', await until(`document.querySelector('#jobStatusBadge').textContent.startsWith('EMBEDDING_') && document.querySelector('#jobStatusBadge').textContent`));
+  await screenshot('processing.png');
   log('completed list entry', await until(`(${row})?.innerText.includes('INDEXED') && (${row}).innerText`));
   const selector = await evaluate(`[...document.querySelector('#retrievalModel').options].map(x=>x.value)`);
   assert.deepEqual(selector, ['own', 'sym', 'e5']);
@@ -73,6 +82,7 @@ try {
     const titles = await until(`document.querySelector('#retrievalResults summary') && [...document.querySelectorAll('#retrievalResults summary')].map(e=>e.textContent)`);
     assert.equal(titles.some(t => t.includes(name) && /-?\d\.\d{4}$/.test(t)), expected);
     log('search fixture visible = ' + expected, titles[0]);
+    if (expected) await screenshot('search.png');
     await evaluate(`document.querySelector('#documentsTab').click()`);
   }
   await search(true);
