@@ -1,13 +1,21 @@
 """Exact cosine retrieval shared by the API, benchmark and agent."""
-from sqlalchemy import text
+from time import perf_counter
+
 from app.embedding.encoder import REGISTRY, encode_queries
 
 
-def search(db, query, model="own", k=5):
+def search(db, query, model="own", k=5, *, timings=None):
     if model not in REGISTRY or not query.strip() or not 1 <= k <= 100:
         raise ValueError("Expected a supported model, nonempty query and k from 1 to 100")
+    from sqlalchemy import text
+
+    start = perf_counter()
     vector = encode_queries(model, [query])[0].tolist()
-    return db.execute(text(search_sql(model)), {"q": str(vector), "k": k}).mappings().all()
+    embedded = perf_counter()
+    rows = db.execute(text(search_sql(model)), {"q": str(vector), "k": k}).mappings().all()
+    if timings is not None:
+        timings.update(embedding_ms=(embedded - start) * 1000, sql_ms=(perf_counter() - embedded) * 1000)
+    return rows
 
 
 def search_sql(model, active_only=True):

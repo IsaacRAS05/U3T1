@@ -3,11 +3,12 @@ import hashlib
 import shutil
 from pathlib import Path
 from urllib.request import urlopen
-from scripts.verify_own_model import DIGEST, FILES
+from app.embedding.encoder import OWN_WEIGHTS_SHA256, REGISTRY
+from scripts.verify_own_model import FILES
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "28285c2e67967644d8482b8b0dc95b1da23dc8fa"
-BASE = f"https://huggingface.co/Elpapudex/SimSCE_supervised_full/resolve/{REVISION}"
+REPO, REVISION, _ = REGISTRY["own"]
+BASE = f"https://huggingface.co/{REPO}/resolve/{REVISION}"
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
             if name != "model.safetensors":
                 continue
             with target.open("rb") as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() == DIGEST:
+                if hashlib.file_digest(stream, "sha256").hexdigest() == OWN_WEIGHTS_SHA256:
                     continue
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_suffix(target.suffix+".part")
@@ -26,7 +27,7 @@ def main():
             shutil.copyfileobj(stream, out)
         if name == "model.safetensors":
             with temp.open("rb") as stream:
-                if hashlib.file_digest(stream,"sha256").hexdigest() != DIGEST:
+                if hashlib.file_digest(stream,"sha256").hexdigest() != OWN_WEIGHTS_SHA256:
                     raise ValueError("Downloaded team checkpoint failed its checksum")
         temp.replace(target)
     print(folder)

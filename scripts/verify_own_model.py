@@ -5,7 +5,7 @@ import json
 from importlib.metadata import version
 from pathlib import Path
 
-DIGEST = "1475ec5620dae7303a555bad9942f67b009cc7e6ff596eb79d586b0b95aeb260"
+from app.embedding.encoder import OWN_WEIGHTS_SHA256
 FILES = ("model.safetensors", "modules.json", "config.json", "model_metadata.json",
          "config_sentence_transformers.json", "sentence_bert_config.json",
          "tokenizer.json", "tokenizer_config.json", "1_Pooling/config.json")
@@ -17,9 +17,11 @@ def verify(path, report):
         raise ValueError("Incomplete checkpoint")
     weights = path / FILES[0]
     report["weight_bytes"] = weights.stat().st_size
+    if report["weight_bytes"] < 1024 and weights.read_bytes().startswith(b"version https://git-lfs.github.com/spec/v1"):
+        raise ValueError("Git LFS pointer found in place of the checkpoint")
     with weights.open("rb") as stream:
         report["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
-    if report["sha256"] != DIGEST:
+    if report["sha256"] != OWN_WEIGHTS_SHA256:
         raise ValueError("Checkpoint differs from the pinned weights")
 
     import numpy as np
@@ -29,7 +31,7 @@ def verify(path, report):
                           ("sentence-transformers", "transformers", "torch")}
     model = SentenceTransformer(str(path.resolve()), local_files_only=True, device="cpu")
     report["modules"] = [type(module).__name__ for module in model.children()]
-    report["dimension"] = model.get_sentence_embedding_dimension()
+    report["dimension"] = model.get_embedding_dimension()
     if report["modules"] != ["Transformer", "Pooling"] or report["dimension"] != 768:
         raise ValueError("Unexpected encoder architecture")
     report["original_max_seq_length"] = model.max_seq_length

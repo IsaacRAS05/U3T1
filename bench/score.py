@@ -1,5 +1,7 @@
 """Score saved retrieval rankings against approved queries and human judgments."""
 import csv
+import hashlib
+import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -35,9 +37,25 @@ def metrics(hits, labels):
 
 
 def main():
-    queries = {q["query_id"]: q for q in read(ROOT/"queries.csv") if q["status"]=="APPROVED"}
+    queries = {q["query_id"]: q for q in read(ROOT/"queries.csv")
+               if q["status"] == "APPROVED" and q["answerable"].lower() == "true"}
     if len(queries)<20:
         raise ValueError("At least twenty approved queries are required")
+    run = json.loads((ROOT / "results/run.json").read_text())
+    published = {
+        "query_sha256": ROOT / "queries.csv",
+        "chunk_sha256": ROOT / "chunks.jsonl",
+        "rankings_sha256": ROOT / "results/rankings.csv",
+        "judging_sheet_sha256": ROOT / run["judging_sheet"],
+    }
+    for key, path in published.items():
+        if hashlib.sha256(path.read_bytes()).hexdigest() != run[key]:
+            raise ValueError(f"{path.name} changed. Rebuild the benchmark pool.")
+    agreement = json.loads((ROOT / "results/judging.json").read_text())
+    if agreement["judging_sheet_sha256"] != run["judging_sheet_sha256"]:
+        raise ValueError("The judgments belong to a different pool")
+    if agreement["qrels_sha256"] != hashlib.sha256((ROOT / "qrels.csv").read_bytes()).hexdigest():
+        raise ValueError("The resolved judgment file changed. Rerun the merge.")
     labels = defaultdict(dict)
     for row in read(ROOT/"qrels.csv"):
         grade = int(row["relevance"])
@@ -57,7 +75,11 @@ def main():
                 raise ValueError(f"Missing rankings for {config} / {qid}")
             scores = metrics(hits,labels[qid])
             subset.append(scores)
-            rows.append(dict(config=config,query_id=qid,length_bucket=q["length_bucket"],lang=q["lang"],**scores))
+            ranks = [int(hit["rank"]) for hit in hits if labels[qid].get(hit["chunk_uid"], 0) > 0]
+            rows.append(dict(config=config, query_id=qid, length_bucket=q["length_bucket"],
+                             lang=q["lang"], qtype=q["qtype"], **scores,
+                             first_rel_rank=ranks[0] if ranks else "", relevant_ranks=" ".join(map(str, ranks)),
+                             top1_score=hits[0]["score"]))
         result = {m:float(np.mean([s[m] for s in subset])) for m in METRICS}
         values = np.array([s["ndcg@10"] for s in subset])
         boot = np.random.default_rng(901).choice(values,(10000,len(values))).mean(axis=1)

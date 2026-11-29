@@ -30,6 +30,8 @@
     }
   </script>
   <style>
+    [hidden] { display: none !important; }
+    nav button[aria-pressed="true"] { color: #4338ca; font-weight: 700; }
     .glass-card {
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
@@ -77,8 +79,13 @@
 
   <!-- Main Content Layout -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+    <nav class="lg:col-span-12 flex gap-5" aria-label="Workspace">
+      <button id="documentsTab" type="button">Documents</button>
+      <button id="searchTab" type="button">Search</button>
+      <button id="agentTab" type="button">Agent</button>
+    </nav>
     <!-- Left Column: Upload & Live Processing (5 cols) -->
-    <div class="lg:col-span-5 space-y-6">
+    <div id="documentsPanel" class="lg:col-span-5 space-y-6">
       <!-- Upload Card -->
       <div class="glass-card rounded-2xl p-6 shadow-sm">
         <h2 class="text-base font-bold text-slate-900 mb-1">Ingest Document</h2>
@@ -93,8 +100,10 @@
             </svg>
             <p class="text-sm font-medium text-slate-700 mb-1" id="fileLabel">Click to browse or drop file here</p>
             <p class="text-xs text-slate-400" id="fileMeta">PDF, images or text</p>
-            <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.txt" onchange="handleFileSelected(this.files[0])" required>
+            <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.txt" onchange="handleFiles(this.files)" multiple>
           </div>
+
+          <ul id="uploadResults" aria-live="polite" class="text-xs space-y-1"></ul>
 
           <!-- Priority Payload -->
           <div class="flex items-center justify-between pt-1">
@@ -145,7 +154,7 @@
     </div>
 
     <!-- Right Column: Results & Metadata Viewer (7 cols) -->
-    <div class="lg:col-span-7 space-y-6">
+    <div id="inspectionPanel" class="lg:col-span-7 space-y-6">
       <div class="glass-card rounded-2xl p-6 shadow-sm min-h-[500px] flex flex-col">
         <!-- Results Header -->
         <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-4">
@@ -175,23 +184,27 @@
             <p class="text-xs text-slate-400">Upload a PDF, Image, or TXT file on the left to begin.</p>
           </div>
 
+          <div id="chunkViewer" class="space-y-2 mb-4" aria-live="polite"></div>
           <textarea id="extractedTextArea" readonly class="hidden flex-1 w-full p-4 rounded-xl font-mono text-xs bg-slate-900 text-slate-100 border border-slate-800 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[360px]"></textarea>
         </div>
       </div>
     </div>
-    <section class="lg:col-span-12 glass-card rounded-2xl p-6 space-y-4">
-      <div class="flex gap-3"><button id="searchTab" type="button">Search</button>
-      <button id="agentTab" type="button">Ask the agent</button></div>
+    <section id="retrievalPanel" class="lg:col-span-12 glass-card rounded-2xl p-6 space-y-4" hidden>
+      <p id="agentSettings" class="text-sm text-slate-600" hidden></p>
       <form id="retrievalForm" class="flex flex-wrap items-center gap-3">
         <label for="retrievalQuery" id="retrievalLabel">Search the collection</label>
-        <input id="retrievalQuery" required class="border rounded p-2 flex-1" maxlength="4000">
-        <select id="retrievalModel" aria-label="Search model" class="border rounded p-2">
-          <option value="own">Team SimSCE</option><option value="sym">English MiniLM</option><option value="e5">Multilingual E5</option>
+        <input id="retrievalQuery" required class="border rounded p-2 flex-1" maxlength="2000">
+        <select id="retrievalModel" title="Cosine similarity scores are comparable within one model" aria-label="Search model" class="border rounded p-2">
+          <option value="own">Team SimSCE (768)</option><option value="sym">English MiniLM (384)</option><option value="e5">Multilingual E5 (768)</option>
+        </select>
+        <select id="retrievalK" aria-label="Number of results" class="border rounded p-2">
+          <option>5</option><option>10</option><option>20</option>
         </select>
         <button id="retrievalSubmit" class="bg-indigo-600 text-white rounded px-4 py-2">Search</button>
       </form>
       <div id="retrievalResults" aria-live="polite" class="space-y-4"></div>
     </section>
+    <footer id="stats" class="lg:col-span-12 text-sm text-slate-600" aria-live="polite"></footer>
   </main>
 
   <!-- Notification Toast -->
@@ -200,7 +213,10 @@
   <!-- Client Script -->
   <script>
     let activePollInterval = null;
-    let selectedFile = null;
+    let selectedFiles = [];
+    let jobsTimer;
+    let listLoading = false;
+    let inspectedJob;
 
     // Drag and drop handlers
     const dropZone = document.getElementById('dropZone');
@@ -217,49 +233,50 @@
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFileSelected(e.dataTransfer.files[0]);
-      }
+      handleFiles(e.dataTransfer.files);
     });
 
-    function handleFileSelected(file) {
-      if (!file) return;
-      selectedFile = file;
-      document.getElementById('fileLabel').textContent = file.name;
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      document.getElementById('fileMeta').textContent = `${file.type || 'Unknown type'} • ${sizeMb} MB`;
+    function handleFiles(files) {
+      selectedFiles = Array.from(files);
+      if (!selectedFiles.length) return;
+      document.getElementById("fileLabel").textContent =
+        selectedFiles.length === 1 ? selectedFiles[0].name : selectedFiles.length + " files selected";
+      document.getElementById("fileMeta").textContent =
+        selectedFiles.map(file => file.name).join(", ");
     }
 
-    async function handleUpload(e) {
-      e.preventDefault();
-      if (!selectedFile && fileInput.files.length === 0) {
+    async function handleUpload(event) {
+      event.preventDefault();
+      if (!selectedFiles.length) {
         showToast("Please choose a document to upload", "error");
         return;
       }
-      const file = selectedFile || fileInput.files[0];
-      const priority = document.getElementById('priority').value;
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("priority", priority);
-
+      const priority = document.getElementById("priority").value;
+      const results = document.getElementById("uploadResults");
+      results.replaceChildren();
       setLoading(true);
-
       try {
-        const res = await fetch("/api/v1/documents/upload", {
-          method: "POST",
-          body: formData,
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.detail || "Failed to upload document");
+        for (const file of selectedFiles) {
+          const item = document.createElement("li");
+          results.append(item);
+          const body = new FormData();
+          body.append("file", file);
+          body.append("priority", priority);
+          try {
+            const response = await fetch("/api/v1/documents/upload", {method: "POST", body});
+            const data = await response.json();
+            if (!response.ok) throw Error(typeof data.detail === "string" ? data.detail : "Upload failed");
+            item.textContent = file.name + " · Queued";
+            startTracking(data.job_id, file.name);
+          } catch (error) {
+            item.textContent = file.name + " · " + error.message;
+          }
         }
-
-        showToast(`Document queued: ${data.job_id.substring(0, 8)}...`, "success");
-        startTracking(data.job_id, file.name);
-        fetchRecentJobs();
-      } catch (err) {
-        showToast(err.message, "error");
+        await fetchRecentJobs();
+        selectedFiles = [];
+        fileInput.value = "";
+        document.getElementById("fileLabel").textContent = "Click to browse or drop files here";
+        document.getElementById("fileMeta").textContent = "PDF, images or text";
       } finally {
         setLoading(false);
       }
@@ -289,27 +306,32 @@
 
       updateJobUI("QUEUED", null);
 
-      activePollInterval = setInterval(async () => {
+      const timer = setInterval(async () => {
         try {
           const res = await fetch(`/api/v1/documents/${jobId}/status`);
-          if (!res.ok) return;
+          if (timer !== activePollInterval) return;
+          if (!res.ok) {
+            clearInterval(timer);
+            return;
+          }
           const statusData = await res.json();
 
           updateJobUI(statusData.status, statusData.error_message);
           if (statusData.status === "PROCESSING") document.getElementById("jobStatusBadge").textContent = statusData.stage;
 
           if (statusData.status === "COMPLETED") {
-            clearInterval(activePollInterval);
-            fetchResult(jobId, filename);
+            clearInterval(timer);
+            if (!inspectedJob || inspectedJob === jobId) fetchResult(jobId, filename);
             fetchRecentJobs();
           } else if (statusData.status === "FAILED") {
-            clearInterval(activePollInterval);
+            clearInterval(timer);
             fetchRecentJobs();
           }
         } catch (e) {
           console.error("Polling error:", e);
         }
       }, 1000);
+      activePollInterval = timer;
     }
 
     function updateJobUI(status, errorMessage) {
@@ -342,11 +364,14 @@
     }
 
     async function fetchResult(jobId, filename) {
+      inspectedJob = jobId;
+      document.getElementById("chunkViewer").replaceChildren();
       try {
         const res = await fetch(`/api/v1/documents/${jobId}/result`);
         if (!res.ok) throw new Error("Could not retrieve extraction result");
         const data = await res.json();
 
+        if (inspectedJob !== jobId) return;
         // Render metadata
         renderMetadata(data.metadata_info || {});
 
@@ -368,7 +393,7 @@
 
     function renderMetadata(meta) {
       const container = document.getElementById('metadataContainer');
-      container.innerHTML = '';
+      container.replaceChildren();
       container.classList.remove('hidden');
 
       const pills = [
@@ -393,6 +418,10 @@
     }
 
     async function fetchRecentJobs() {
+      if (listLoading) return;
+      listLoading = true;
+      clearTimeout(jobsTimer);
+      let pending = false;
       try {
         const list = document.getElementById('recentJobsList');
         const fragment = document.createDocumentFragment();
@@ -405,14 +434,26 @@
           total = data.total;
           for (const job of data.jobs) {
             const row = document.createElement("div");
-            row.className = "flex items-center gap-2 p-2 border rounded";
+            row.className = "flex flex-wrap items-center gap-2 p-2 border rounded";
+            row.dataset.testid = "document-row";
+            pending ||= ["QUEUED", "PROCESSING"].includes(job.status);
+            const details = document.createElement("p");
+            details.className = "basis-full break-words";
+            details.textContent = [job.filename, job.status, job.stage, job.priority,
+              job.is_active ? "Active" : "Inactive", job.chunk_count == null ? "" : job.chunk_count + " chunks",
+              job.created_at && new Date(job.created_at).toLocaleString(), job.error_message].filter(Boolean).join(" · ");
+            row.append(details);
             const add = (label, action) => {
               const button = document.createElement("button");
               button.textContent = label;
               button.onclick = action;
               row.append(button);
             };
-            add(job.filename + " · " + job.stage, () => selectJob(job.job_id, job.filename, job.status));
+            if (job.status === "COMPLETED") {
+              add("View text", () => fetchResult(job.job_id, job.filename));
+              add("View chunks", () => viewChunks(job.job_id, job.filename));
+            }
+            if (job.status === "FAILED") add("Retry", () => lifecycle(job.job_id, "retry"));
             const toggle = job.is_active ? "deactivate" : "activate";
             add(job.is_active ? "Deactivate" : "Reactivate", () => lifecycle(job.job_id, toggle));
             add("Delete", () => {
@@ -425,8 +466,62 @@
         } while (offset < total);
         list.replaceChildren(fragment);
         if (!total) list.textContent = "No documents yet.";
+        const response = await fetch("/api/v1/stats");
+        if (response.ok) {
+          const counts = await response.json();
+          document.getElementById("stats").textContent =
+            counts.active_documents + " / " + counts.documents + " active documents · " + counts.chunks +
+            " chunks · " + Object.entries(counts.vectors).map(([model, count]) => model + " " + count).join(" · ") + " vectors";
+        }
       } catch (err) {
-        console.error("Failed to load recent jobs:", err);
+        showToast(err.message, "error");
+      } finally {
+        listLoading = false;
+        if (pending) jobsTimer = setTimeout(fetchRecentJobs, 2000);
+      }
+    }
+
+    async function viewChunks(id, filename, offset = 0, highlight = null) {
+      switchMode("documents");
+      inspectedJob = id;
+      const viewer = document.getElementById("chunkViewer");
+      const textArea = document.getElementById("extractedTextArea");
+      textArea.classList.add("hidden");
+      document.getElementById("emptyResultPlaceholder").classList.add("hidden");
+      document.getElementById("metadataContainer").classList.add("hidden");
+      document.getElementById("btnCopyText").classList.add("hidden");
+      document.getElementById("resultDocTitle").textContent = filename || "Indexed chunks";
+      viewer.textContent = "Loading chunks…";
+      try {
+        const response = await fetch("/api/v1/documents/" + id + "/chunks?offset=" + offset);
+        if (!response.ok) throw Error("Could not load indexed chunks");
+        const page = await response.json();
+        if (inspectedJob !== id) return;
+        viewer.replaceChildren();
+        if (!page.total) viewer.textContent = "No indexed chunks.";
+        for (const row of page.chunks) {
+          const entry = document.createElement("details");
+          const label = document.createElement("summary");
+          label.textContent = "Chunk " + row.chunk_index + " · characters " + row.char_start + "–" + row.char_end;
+          const passage = document.createElement("p");
+          passage.className = "whitespace-pre-wrap break-words";
+          passage.textContent = row.text;
+          entry.append(label, passage);
+          entry.open = row.chunk_index === highlight;
+          viewer.append(entry);
+          if (entry.open) entry.scrollIntoView({block: "nearest"});
+        }
+        const pageButton = (label, target) => {
+          const button = document.createElement("button");
+          button.textContent = label;
+          button.className = "mr-3 text-indigo-700";
+          button.onclick = () => viewChunks(id, filename, target);
+          viewer.append(button);
+        };
+        if (offset) pageButton("Previous chunks", Math.max(0, offset - 20));
+        if (offset + page.chunks.length < page.total) pageButton("Next chunks", offset + page.chunks.length);
+      } catch (error) {
+        if (inspectedJob === id) viewer.textContent = error.message;
       }
     }
 
@@ -436,6 +531,15 @@
         const res = await fetch("/api/v1/documents/" + id + (remove ? "" : "/" + action),
                                 {method: remove ? "DELETE" : "POST"});
         if (!res.ok) throw Error("Document update failed");
+        if (remove && inspectedJob === id) {
+          inspectedJob = null;
+          document.getElementById("chunkViewer").replaceChildren();
+          document.getElementById("extractedTextArea").classList.add("hidden");
+          document.getElementById("metadataContainer").classList.add("hidden");
+          document.getElementById("btnCopyText").classList.add("hidden");
+          document.getElementById("emptyResultPlaceholder").classList.remove("hidden");
+          document.getElementById("resultDocTitle").textContent = "Select a document to inspect";
+        }
         await fetchRecentJobs();
         document.getElementById("retrievalResults").replaceChildren();
       } catch (err) { showToast(err.message, "error"); }
@@ -444,34 +548,87 @@
     const form = document.getElementById("retrievalForm");
     const output = document.getElementById("retrievalResults");
     const selector = document.getElementById("retrievalModel");
-    let agentMode = false;
-    function switchMode(agent) {
-      agentMode = agent;
-      selector.hidden = agent;
+    const resultCount = document.getElementById("retrievalK");
+    let mode = "documents";
+    function switchMode(next) {
+      const changed = mode !== next;
+      mode = next;
+      const agent = mode === "agent";
+      const documents = mode === "documents";
+      for (const tab of ["documents", "search", "agent"]) {
+        document.getElementById(tab + "Tab").setAttribute("aria-pressed", String(tab === mode));
+      }
+      document.getElementById("documentsPanel").hidden = !documents;
+      document.getElementById("inspectionPanel").hidden = !documents;
+      document.getElementById("retrievalPanel").hidden = documents;
+      selector.hidden = resultCount.hidden = agent;
+      document.getElementById("retrievalQuery").maxLength = agent ? 4000 : 2000;
       document.getElementById("retrievalLabel").textContent = agent ? "Ask about the collection" : "Search the collection";
       document.getElementById("retrievalSubmit").textContent = agent ? "Ask" : "Search";
-      output.replaceChildren();
+      if (changed && !documents) output.replaceChildren();
+      const settings = document.getElementById("agentSettings");
+      settings.hidden = !agent;
+      if (agent) {
+        fetch("/api/v1/agent/settings").then(response => response.json()).then(cfg => {
+          settings.textContent = cfg.enabled ? cfg.model + " · temperature " + cfg.temperature +
+            " · " + cfg.max_tool_calls + " search calls · " + cfg.top_k + " results per call · " +
+            cfg.retrieval_model + " retrieval" : "Configure the local agent settings to ask questions.";
+        }).catch(() => { settings.textContent = "Agent settings unavailable."; });
+      }
     }
-    document.getElementById("agentTab").onclick = () => switchMode(true);
-    document.getElementById("searchTab").onclick = () => switchMode(false);
+    for (const tab of ["documents", "search", "agent"]) {
+      document.getElementById(tab + "Tab").onclick = () => switchMode(tab);
+    }
+    switchMode("documents");
     form.onsubmit = async event => {
       event.preventDefault();
       const query = document.getElementById("retrievalQuery").value.trim();
-      const agent = agentMode;
+      const submittedMode = mode;
+      const agent = submittedMode === "agent";
       output.textContent = "Searching…";
       try {
         const res = await fetch("/api/v1/" + (agent ? "agent/ask" : "search"), {
           method: "POST", headers: {"content-type":"application/json"},
-          body: JSON.stringify(agent ? {question:query} : {query,model:selector.value,k:5})});
+          body: JSON.stringify(agent ? {question:query} : {query,model:selector.value,k:Number(resultCount.value)})});
         const data = await res.json();
         if (!res.ok) throw Error(typeof data.detail === "string" ? data.detail : "Search failed");
+        if (mode !== submittedMode) return;
         output.replaceChildren();
-        if (agent) { output.textContent = data.answer; return; }
-        if (!data.results.length) output.textContent = "No active passages found.";
+        if (agent) {
+          const answer = document.createElement("p");
+          answer.className = "whitespace-pre-wrap";
+          answer.textContent = data.answer;
+          output.append(answer);
+          for (const source of data.citations) {
+            const button = document.createElement("button");
+            button.className = "block text-indigo-700";
+            button.textContent = source.citation;
+            button.onclick = () => viewChunks(source.document_id, source.citation,
+              Math.floor(source.chunk_index / 20) * 20, source.chunk_index);
+            output.append(button);
+          }
+          const trace = document.createElement("details");
+          const label = document.createElement("summary");
+          label.textContent = "Search trace";
+          trace.append(label);
+          for (const call of data.trace) {
+            const entry = document.createElement("p");
+            entry.textContent = [call.query, ...call.sources].join(" · ");
+            trace.append(entry);
+          }
+          if (data.trace.length) output.append(trace);
+          return;
+        }
+        if (!data.results.length) output.textContent = "No indexed passages from active documents match this search.";
+        else {
+          const timing = document.createElement("p");
+          timing.textContent = data.latency_ms.toFixed(0) + " ms";
+          output.append(timing);
+        }
         for (const row of data.results) {
-          const article = document.createElement("article");
-          const title = document.createElement("strong");
-          title.textContent = row.filename + " · chunk " + row.chunk_index + " · " + row.score.toFixed(3);
+          const article = document.createElement("details");
+          const title = document.createElement("summary");
+          title.textContent = row.rank + ". " + row.filename + " · chunk " + row.chunk_index + " · " + row.score.toFixed(4);
           const passage = document.createElement("p");
           passage.textContent = row.text;
           article.append(title, passage);
@@ -480,19 +637,13 @@
       } catch (err) { output.textContent = err.message; }
     };
 
-    function selectJob(jobId, filename, status) {
-      startTracking(jobId, filename);
-      if (status === "COMPLETED") {
-        fetchResult(jobId, filename);
-      }
-    }
-
     async function triggerReconcile() {
       const btn = document.getElementById('btnReconcile');
       btn.disabled = true;
       try {
         const res = await fetch("/api/v1/documents/watchdog/reconcile", { method: "POST" });
         const data = await res.json();
+        if (!res.ok) throw Error("Could not reconcile jobs");
         showToast(data.message || `Reconciled ${data.reconciled_count} stale jobs`, "success");
         fetchRecentJobs();
       } catch (err) {

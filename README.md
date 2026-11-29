@@ -1,82 +1,85 @@
-# Document Intelligence
+# U3T01 · From Documents to Vector Search
 
-U3T01 extends the asynchronous document pipeline with exact vector search over English Python tutorial chapters. Start the stack with `docker compose up --build -d` after configuring the model directory in `.env`. The dashboard runs at `http://127.0.0.1:8000`. PostgreSQL, Redis and MinIO retain data in named volumes.
+Upload PDF, image or text documents for asynchronous text extraction and indexing. Search active documents with one of three encoders, inspect the passages or ask the cited-answer agent. See the [report](REPORT.md), [acceptance audit](SELF_AUDIT.md) and [benchmark protocol](bench/protocol.md).
 
-The [assignment report](REPORT.md) contains setup instructions, model choices, corpus provenance and evaluation status. The [decision log](docs/DECISIONS.md) records project changes. The [benchmark protocol](bench/protocol.md) explains query approval and passage judging.
+## Run locally
 
-## Service URLs & Ports
-
-| Service | URL / Port | Credentials / Purpose |
-| :--- | :--- | :--- |
-| **Web Dashboard** | [http://localhost:8000](http://localhost:8000) | Single-page UI for drag-and-drop upload, status tracking, and text inspection |
-| **FastAPI Swagger Docs** | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive OpenAPI documentation and test runner |
-| **Celery Flower** | [http://localhost:5555](http://localhost:5555) | Real-time monitoring of Celery workers, active queues, and task throughput |
-| **MinIO Console** | [http://localhost:9001](http://localhost:9001) | Object storage web console (`minioadmin` / `minioadminpassword`) |
-| **MinIO S3 API** | `http://localhost:9000` | S3-compatible blob storage endpoint |
-| **PostgreSQL 16 with pgvector** | `localhost:5432` | Relational database (`user` / `password` / `doc_intelligence`) |
-| **Redis 7** | `localhost:6379` | Distributed task message broker |
-
----
-
-## API Endpoints Summary
-
-All document processing operations are accessed under `/api/v1/documents`:
-
-- **`POST /api/v1/documents/upload`**  
-  Accepts a file (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`, max 25MB) and an optional `priority` field (`normal`, `high`, `low`). Uploads the raw binary to MinIO, records tracking state, enqueues the job pointer in Celery, and immediately returns HTTP `202 Accepted` with a `job_id`.
-  ```bash
-  curl -X POST "http://localhost:8000/api/v1/documents/upload" \
-    -F "file=@document.pdf;type=application/pdf" \
-    -F "priority=high"
-  ```
-
-- **`GET /api/v1/documents/{job_id}/status`**  
-  Polls the current execution state of the document (`QUEUED`, `PROCESSING`, `COMPLETED`, `FAILED`).
-  ```bash
-  curl -X GET "http://localhost:8000/api/v1/documents/<job_id>/status"
-  ```
-
-- **`GET /api/v1/documents/{job_id}/result`**  
-  Returns the extracted plain text alongside document intelligence metadata (pages, dimensions, character/word counts, OCR audit status). Returns `400 Bad Request` if extraction is not yet complete.
-  ```bash
-  curl -X GET "http://localhost:8000/api/v1/documents/<job_id>/result"
-  ```
-
----
-
-## Project Structure
-
-```
-documentation_pipeline/
-├── app/
-│   ├── database.py          # PostgreSQL SQLAlchemy session & connection engine
-│   ├── main.py              # FastAPI app, lifespan watchdog, and Web UI routing
-│   ├── models.py            # DocumentJob SQLAlchemy ORM model with JSONB metadata
-│   ├── schemas.py           # Pydantic v2 validation schemas
-│   ├── storage.py           # MinIO S3 Claim-Check upload & download helpers
-│   ├── worker.py            # Celery worker, queue config, PyMuPDF + Tesseract engine
-│   ├── routers/
-│   │   └── documents.py     # Ingestion, status, result, and watchdog endpoints
-│   └── static/
-│       └── index.html       # Single-Page Web Dashboard (Tailwind CSS + Polling)
-├── docker-compose.yaml      # Multi-container orchestration (API, Worker, DB, Redis, MinIO, Flower)
-├── dockerfile               # Python 3.11 + Tesseract OCR container image
-├── requirements.txt         # System Python dependencies
-├── .dockerignore            # Docker build context exclusions
-├── .gitignore               # Git ignore rules
-└── README.md                # Operational quickstart and service documentation
-```
-
-## Benchmark commands
-
-Run these from the repository root after the jobs reach INDEXED. The first command creates a blind judging sheet. Review the questions and collect independent grades as described in bench/protocol.md.
+From the repository root, with Docker Engine and Compose v2:
 
 ```sh
-docker compose run --rm -v ./bench:/app/bench api python -m bench.pool
-python3 bench/merge_judgments.py bench/judge_a.csv bench/judge_b.csv --resolutions bench/resolutions.csv
-docker compose run --rm -v ./bench:/app/bench api python -m bench.score
-docker compose run --rm -v ./analysis:/app/analysis api python -m analysis.measure_db
-docker compose run --rm -v ./bench:/app/bench api python -m bench.compare_agent
+cp -n .env.example .env
+docker compose up --build -d --wait
 ```
 
-For the live comparison, set LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in the local .env. The public corpus, model caches and .env stay outside version control.
+Open the [dashboard](http://127.0.0.1:8000) or [API documentation](http://127.0.0.1:8000/docs). Flower listens on port 5555, MinIO on 9000/9001, PostgreSQL on 5432 and Redis on 6379. Published ports bind to loopback. Compose preserves PostgreSQL, MinIO, Redis and Hugging Face data when you run `docker compose down`.
+
+The first ingestion requires access to the pinned model snapshots on Hugging Face, unless the named cache is already populated. To provision the team's model explicitly, run `python3 -m scripts.prepare_own_model` and use `OWN_MODEL_DIR=./.cache/own-model`. To reuse a full copy, set `OWN_MODEL_DIR` to its directory. A file of a few hundred bytes is a Git LFS pointer. After the stack starts, verify a mounted model with:
+
+```sh
+mkdir -p analysis/out
+docker compose run --rm --no-deps -v ./analysis/out:/app/analysis/out api \
+  python -m scripts.verify_own_model /models/own
+docker compose run --rm --no-deps api python -m scripts.prepare_pretrained
+```
+
+An upload receives HTTP 202 with a job ID. The worker reports queued, parsing, chunking, embedding by model, inserting and indexed or failed. With one worker, high-priority queued jobs run before normal and low priority jobs. A running job continues to completion. The reaper republishes jobs after an expired worker lease or missed broker publication.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/v1/documents/upload` | Multipart upload with optional `priority` |
+| `GET /api/v1/documents` | Paginate and filter by status, activation or filename |
+| `GET /api/v1/documents/{id}/status`, `/result`, `/chunks` | Status, extracted text and paginated passages |
+| `POST /api/v1/documents/{id}/activate`, `/deactivate`, `/retry` | Lifecycle actions |
+| `DELETE /api/v1/documents/{id}` | Remove the document, its chunks, its vectors and raw file |
+| `POST /api/v1/search` | Exact cosine search with `query`, `model` and `k` |
+| `GET /api/v1/models`, `/api/v1/stats` | Model metadata and index counts |
+| `POST /api/v1/agent/ask`, `GET /api/v1/agent/settings` | Cited answer, trace and settings |
+
+The agent reads `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` from the local `.env`. Set `AGENT_RETRIEVAL_MODEL` to the best interface encoder after scoring and recreate the API container. Use the [prompt](app/prompt.txt) and settings endpoint to reproduce the run.
+
+## Verify
+
+Run the unit suite and the API smoke check in the application image:
+
+```sh
+docker compose run --rm --no-deps api python -m unittest discover -s tests -v
+docker compose run --rm --no-deps -v ./analysis/out:/app/analysis/out api \
+  python -m scripts.smoke_retrieval --url http://api:8000
+bash scripts/fresh_clone_smoke.sh
+```
+
+The disposable system checks require a host Python with `httpx`. Use a dedicated project name and six consecutive free host ports. The checks can stop the worker, restart Redis and cycle their test stack.
+
+```sh
+python3 -m scripts.check_stack priority --project u3t01-test-priority --port 18300
+python3 -m scripts.check_stack recovery --project u3t01-test-recovery --port 18310
+python3 -m scripts.check_stack persistence --project u3t01-test-persistence --port 18320
+```
+
+## Reproduce the benchmark
+
+Regenerate the release-pinned corpus with `python3 -m scripts.prepare_corpus`, then index it. Keep the tutorial chapters active and deactivate any other uploads for the benchmark.
+
+```sh
+docker compose run --rm --no-deps -v ./corpus:/app/corpus:ro -v ./analysis/out:/app/analysis/out api \
+  python -m scripts.ingest_corpus --url http://api:8000
+docker compose run --rm --no-deps -v ./corpus:/app/corpus:ro -v ./analysis/out:/app/analysis/out api \
+  python -m scripts.profile_chunks
+```
+
+After team approval of at least 20 answerable rows in `bench/queries.csv`, build the blind pool. Hand copies of the generated sheet to two team members. Confirm their labels and resolve disagreements before scoring.
+
+```sh
+mkdir -p .cache/benchmark
+docker compose run --rm --no-deps -v ./bench:/app/bench -v ./analysis/out:/app/analysis/out:ro \
+  -v ./.cache/benchmark:/app/.cache/benchmark api python -m bench.pool
+python3 -m bench.merge_judgments bench/judge_a.csv bench/judge_b.csv --name-a 'Judge A' --name-b 'Judge B'
+# If the merge lists differences, fill a copy of disagreements.csv and rerun with --resolutions <file>.
+docker compose run --rm --no-deps -v ./bench:/app/bench api python -m bench.score
+docker compose run --rm --no-deps -v ./bench:/app/bench api python -m analysis.slices
+docker compose run --rm --no-deps -v ./analysis/out:/app/analysis/out api python -m analysis.measure_db
+docker compose run --rm --no-deps -v ./analysis/out:/app/analysis/out api python -m analysis.lifecycle_costs
+docker compose run --rm --no-deps -v ./bench:/app/bench api python -m bench.compare_agent
+```
+
+The acceptance audit records which checks ran and the remaining prerequisites.
