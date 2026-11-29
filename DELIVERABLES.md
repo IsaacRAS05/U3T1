@@ -1,7 +1,5 @@
 # U3T01 · DATA 9B submission index
 
-Start with the [grading walkthrough](docs/GRADING.md) for the exact PDF sections and verification steps. The full [acceptance audit](SELF_AUDIT.md) uses the original internal AC-01–AC-41 checklist.
-
 | Deliverable in the assignment | Files | Status |
 | --- | --- | --- |
 | 1. Code, Compose with pgvector, async ingestion, web UI, tool-calling agent and pinned dependencies | [README](README.md), [Compose](docker-compose.yaml), [Dockerfile](dockerfile), [requirements](requirements.txt), [application](app/), [acceptance evidence](SELF_AUDIT.md) | Stack, ingestion and three-model search verified. External agent provider still needs verification (deliverable 4). |

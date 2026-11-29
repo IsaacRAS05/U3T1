@@ -1,6 +1,6 @@
 # U3T01 · From Documents to Vector Search
 
-Upload PDF, image or text documents for asynchronous text extraction and indexing. Search active documents with one of three encoders, inspect the passages or ask the cited-answer agent. Start with the [grading walkthrough](docs/GRADING.md), [submission index](DELIVERABLES.md) and [report PDF](report/U3T01-DATA9B-Report.pdf). See also the [editable report](REPORT.md), [acceptance audit](SELF_AUDIT.md) and [benchmark protocol](bench/protocol.md).
+Upload PDF, image or text documents for asynchronous text extraction and indexing. Search active documents with one of three encoders, inspect the passages or ask the cited-answer agent. See the [submission index](DELIVERABLES.md), [report PDF](report/U3T01-DATA9B-Report.pdf), [editable report](REPORT.md) and [benchmark protocol](bench/protocol.md).
 
 ## Run locally
 

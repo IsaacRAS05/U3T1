@@ -104,4 +104,4 @@ In Q001 and Q018, scripted reformulations recovered the `venv` and `yield` expla
 
 ## Reproduction and limitations
 
-The [README](../README.md) gives setup, verification and analysis commands. The [grading walkthrough](../docs/GRADING.md) maps the assignment's seven parts to evidence, and the [acceptance audit](../SELF_AUDIT.md) records remaining gates. The team must confirm the author line and review the evidence before submission.
+The [README](../README.md) gives setup, verification and analysis commands. The [submission index](../DELIVERABLES.md) links the code, benchmark and evidence. The [acceptance audit](../SELF_AUDIT.md) records verification results and remaining gaps.
