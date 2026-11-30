@@ -1,0 +1,1 @@
+{"provider": "scripted_local", "cases": 6, "valid_citations": 5, "second_searches": 4, "abstention_control": true}

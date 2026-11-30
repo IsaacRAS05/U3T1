@@ -1,0 +1,34 @@
+{
+  "job_id": "284b9bcd-a4a0-478e-af29-fe0b93e3174d",
+  "stages": [
+    "QUEUED",
+    "CHUNKING",
+    "EMBEDDING_OWN",
+    "EMBEDDING_E5",
+    "INDEXED"
+  ],
+  "models": {
+    "own": 0.7865086070602316,
+    "sym": 0.8560009598731995,
+    "e5": 0.8933448259028912
+  },
+  "after_deletion": {
+    "documents": 0,
+    "active_documents": 0,
+    "inactive_documents": 0,
+    "chunks": 0,
+    "vectors": {
+      "own": 0,
+      "sym": 0,
+      "e5": 0
+    },
+    "table_bytes": {
+      "document_jobs": 65536,
+      "chunks": 49152,
+      "embeddings_own": 49152,
+      "embeddings_sym": 32768,
+      "embeddings_e5": 49152
+    }
+  },
+  "status": "PASS"
+}

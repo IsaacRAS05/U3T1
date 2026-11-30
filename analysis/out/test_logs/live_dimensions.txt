@@ -1,0 +1,3 @@
+embeddings_own requires vector(1), found vector(768) (migration rejected; transaction rolled back)
+embeddings_sym requires vector(1), found vector(384) (migration rejected; transaction rolled back)
+embeddings_e5 requires vector(1), found vector(768) (migration rejected; transaction rolled back)

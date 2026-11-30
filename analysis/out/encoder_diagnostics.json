@@ -1,0 +1,39 @@
+{
+  "language": "English",
+  "word_occurrences": 36941,
+  "method": "Tokenize isolated whitespace words without special tokens or model prefixes.",
+  "tokenizers": {
+    "own": {
+      "pieces_per_word": 1.8526840096369888,
+      "share_with_three_or_more_pieces": 0.18153271432825316
+    },
+    "sym": {
+      "pieces_per_word": 1.8526840096369888,
+      "share_with_three_or_more_pieces": 0.18153271432825316
+    },
+    "e5": {
+      "pieces_per_word": 1.7787282423323678,
+      "share_with_three_or_more_pieces": 0.17316802468801604
+    }
+  },
+  "scores": {
+    "own": {
+      "queries": 21,
+      "mean_top1": 0.7727661208712187,
+      "stddev_top1": 0.066428484738651,
+      "mean_top1_minus_top10": 0.043147533527883884
+    },
+    "sym": {
+      "queries": 21,
+      "mean_top1": 0.5980485578184059,
+      "stddev_top1": 0.102993811861215,
+      "mean_top1_minus_top10": 0.16803857633138786
+    },
+    "e5": {
+      "queries": 21,
+      "mean_top1": 0.8674587179106621,
+      "stddev_top1": 0.01907128470172724,
+      "mean_top1_minus_top10": 0.032106564401374216
+    }
+  }
+}

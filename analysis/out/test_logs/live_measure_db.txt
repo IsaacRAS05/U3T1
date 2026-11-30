@@ -1,0 +1,55 @@
+ Container u3t1-api-run-856c1874e499 Creating 
+ Container u3t1-api-run-856c1874e499 Created 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 14125.82it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11333.87it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16291.90it/s]
+{
+  "active_indexed_documents": 16,
+  "total_vectors": 2409,
+  "tables": {
+    "document_jobs": {
+      "total_bytes": 278528,
+      "heap_bytes": 24576,
+      "index_bytes": 49152,
+      "auxiliary_bytes": 204800,
+      "rows": 16
+    },
+    "chunks": {
+      "total_bytes": 2056192,
+      "heap_bytes": 1703936,
+      "index_bytes": 319488,
+      "auxiliary_bytes": 32768,
+      "rows": 803
+    },
+    "embeddings_own": {
+      "total_bytes": 13582336,
+      "heap_bytes": 196608,
+      "index_bytes": 40960,
+      "auxiliary_bytes": 13344768,
+      "rows": 803,
+      "mean_column_bytes": 3076.0,
+      "vector_payload_bytes": 3080,
+      "computed_halfvec_payload_bytes": 1544
+    },
+    "embeddings_sym": {
+      "total_bytes": 5324800,
+      "heap_bytes": 5251072,
+      "index_bytes": 40960,
+      "auxiliary_bytes": 32768,
+      "rows": 803,
+      "mean_column_bytes": 1544.0,
+      "vector_payload_bytes": 1544,
+      "computed_halfvec_payload_bytes": 776
+    },
+    "embeddings_e5": {
+      "total_bytes": 13582336,
+      "heap_bytes": 196608,
+      "index_bytes": 40960,
+      "auxiliary_bytes": 13344768,
+      "rows": 803,
+      "mean_column_bytes": 3076.0,
+      "vector_payload_bytes": 3080,
+      "computed_halfvec_payload_bytes": 1544
+    }
+  }
+}

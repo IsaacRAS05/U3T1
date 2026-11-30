@@ -1,0 +1,119 @@
+NAME             IMAGE                                                                                                                COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+u3t1-api-1       document-intelligence-app:u3t01                                                                                      "uvicorn app.main:ap…"   api       11 minutes ago   Up 28 seconds (healthy)     127.0.0.1:8000->8000/tcp
+u3t1-db-1        pgvector/pgvector:0.8.1-pg16                                                                                         "docker-entrypoint.s…"   db        36 seconds ago   Up 35 seconds (healthy)     127.0.0.1:5432->5432/tcp
+u3t1-flower-1    mher/flower:2.0.1                                                                                                    "celery flower"          flower    35 seconds ago   Up 29 seconds               127.0.0.1:5555->5555/tcp
+u3t1-migrate-1   document-intelligence-app:u3t01                                                                                      "python -m app.db_in…"   migrate   11 minutes ago   Exited (0) 28 seconds ago   
+u3t1-minio-1     bitnamilegacy/minio:2025.7.23-debian-12-r5@sha256:6dabb4a2088c9a79908de3bc05f4586c23ad2182c8908e7e3acbf61c1467fb20   "/opt/bitnami/script…"   minio     36 seconds ago   Up 35 seconds (healthy)     127.0.0.1:9000-9001->9000-9001/tcp
+u3t1-reaper-1    document-intelligence-app:u3t01                                                                                      "python -m app.reaper"   reaper    11 minutes ago   Up 28 seconds               
+u3t1-redis-1     redis:7.4.2-alpine                                                                                                   "docker-entrypoint.s…"   redis     36 seconds ago   Up 35 seconds (healthy)     127.0.0.1:6379->6379/tcp
+u3t1-worker-1    document-intelligence-app:u3t01                                                                                      "celery -A app.worke…"   worker    11 minutes ago   Up 28 seconds               
+/u3t1-redis-1 Error="" Health=[{"Start":"2026-11-28T14:11:23.608767899-06:00","End":"2026-11-28T14:11:23.666397859-06:00","ExitCode":0,"Output":"PONG\n"},{"Start":"2026-11-28T14:11:28.667410591-06:00","End":"2026-11-28T14:11:28.711162598-06:00","ExitCode":0,"Output":"PONG\n"},{"Start":"2026-11-28T14:11:33.711594369-06:00","End":"2026-11-28T14:11:33.74287175-06:00","ExitCode":0,"Output":"PONG\n"},{"Start":"2026-11-28T14:11:38.743497315-06:00","End":"2026-11-28T14:11:38.776989256-06:00","ExitCode":0,"Output":"PONG\n"},{"Start":"2026-11-28T14:11:43.778020274-06:00","End":"2026-11-28T14:11:43.816857758-06:00","ExitCode":0,"Output":"PONG\n"}]
+/u3t1-minio-1 Error="" Health=[{"Start":"2026-11-28T14:11:23.604808561-06:00","End":"2026-11-28T14:11:23.674983859-06:00","ExitCode":0,"Output":""},{"Start":"2026-11-28T14:11:28.676149399-06:00","End":"2026-11-28T14:11:28.718925212-06:00","ExitCode":0,"Output":""},{"Start":"2026-11-28T14:11:33.719641517-06:00","End":"2026-11-28T14:11:33.751303671-06:00","ExitCode":0,"Output":""},{"Start":"2026-11-28T14:11:38.752083546-06:00","End":"2026-11-28T14:11:38.785260435-06:00","ExitCode":0,"Output":""},{"Start":"2026-11-28T14:11:43.786491689-06:00","End":"2026-11-28T14:11:43.830156592-06:00","ExitCode":0,"Output":""}]
+ extname | extversion 
+---------+------------
+ plpgsql | 1.0
+ vector  | 0.8.1
+(2 rows)
+
+                               Table "public.chunks"
+   Column    |  Type   | Collation | Nullable |              Default               
+-------------+---------+-----------+----------+------------------------------------
+ id          | bigint  |           | not null | nextval('chunks_id_seq'::regclass)
+ document_id | uuid    |           | not null | 
+ chunk_uid   | text    |           | not null | 
+ chunk_index | integer |           | not null | 
+ char_start  | integer |           | not null | 
+ char_end    | integer |           | not null | 
+ text        | text    |           | not null | 
+Indexes:
+    "chunks_pkey" PRIMARY KEY, btree (id)
+    "chunks_document_id_chunk_index_key" UNIQUE CONSTRAINT, btree (document_id, chunk_index)
+Foreign-key constraints:
+    "chunks_document_id_fkey" FOREIGN KEY (document_id) REFERENCES document_jobs(id) ON DELETE CASCADE
+Referenced by:
+    TABLE "embeddings_e5" CONSTRAINT "embeddings_e5_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+    TABLE "embeddings_own" CONSTRAINT "embeddings_own_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+    TABLE "embeddings_sym" CONSTRAINT "embeddings_sym_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+
+               Table "public.embeddings_e5"
+  Column   |    Type     | Collation | Nullable | Default 
+-----------+-------------+-----------+----------+---------
+ chunk_id  | bigint      |           | not null | 
+ embedding | vector(768) |           | not null | 
+Indexes:
+    "embeddings_e5_pkey" PRIMARY KEY, btree (chunk_id)
+Foreign-key constraints:
+    "embeddings_e5_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+
+   Index "public.embeddings_e5_pkey"
+  Column  |  Type  | Key? | Definition 
+----------+--------+------+------------
+ chunk_id | bigint | yes  | chunk_id
+primary key, btree, for table "public.embeddings_e5"
+
+              Table "public.embeddings_own"
+  Column   |    Type     | Collation | Nullable | Default 
+-----------+-------------+-----------+----------+---------
+ chunk_id  | bigint      |           | not null | 
+ embedding | vector(768) |           | not null | 
+Indexes:
+    "embeddings_own_pkey" PRIMARY KEY, btree (chunk_id)
+Foreign-key constraints:
+    "embeddings_own_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+
+  Index "public.embeddings_own_pkey"
+  Column  |  Type  | Key? | Definition 
+----------+--------+------+------------
+ chunk_id | bigint | yes  | chunk_id
+primary key, btree, for table "public.embeddings_own"
+
+              Table "public.embeddings_sym"
+  Column   |    Type     | Collation | Nullable | Default 
+-----------+-------------+-----------+----------+---------
+ chunk_id  | bigint      |           | not null | 
+ embedding | vector(384) |           | not null | 
+Indexes:
+    "embeddings_sym_pkey" PRIMARY KEY, btree (chunk_id)
+Foreign-key constraints:
+    "embeddings_sym_chunk_id_fkey" FOREIGN KEY (chunk_id) REFERENCES chunks(id) ON DELETE CASCADE
+
+  Index "public.embeddings_sym_pkey"
+  Column  |  Type  | Key? | Definition 
+----------+--------+------+------------
+ chunk_id | bigint | yes  | chunk_id
+primary key, btree, for table "public.embeddings_sym"
+
+                                  Table "public.document_jobs"
+     Column     |           Type           | Collation | Nullable |           Default           
+----------------+--------------------------+-----------+----------+-----------------------------
+ id             | uuid                     |           | not null | 
+ filename       | character varying        |           | not null | 
+ mime_type      | character varying        |           | not null | 
+ file_key       | character varying        |           | not null | 
+ status         | jobstatus                |           | not null | 
+ extracted_text | text                     |           |          | 
+ metadata_info  | jsonb                    |           |          | 
+ error_message  | text                     |           |          | 
+ created_at     | timestamp with time zone |           |          | now()
+ updated_at     | timestamp with time zone |           |          | now()
+ lease          | uuid                     |           |          | 
+ heartbeat_at   | timestamp with time zone |           |          | 
+ attempts       | integer                  |           | not null | 0
+ stage          | character varying        |           | not null | 'QUEUED'::character varying
+ is_active      | boolean                  |           | not null | true
+ priority       | character varying        |           | not null | 'normal'::character varying
+ generation     | integer                  |           | not null | 0
+ started_at     | timestamp with time zone |           |          | 
+ completed_at   | timestamp with time zone |           |          | 
+Indexes:
+    "document_jobs_pkey" PRIMARY KEY, btree (id)
+    "document_jobs_file_key_key" UNIQUE CONSTRAINT, btree (file_key)
+    "ix_document_jobs_status" btree (status)
+Referenced by:
+    TABLE "chunks" CONSTRAINT "chunks_document_id_fkey" FOREIGN KEY (document_id) REFERENCES document_jobs(id) ON DELETE CASCADE
+
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5   99G   90G  3.7G  97% /
+/dev/nvme0n1p5   99G   90G  3.7G  97% /
+Filesystem      Inodes   IUsed   IFree IUse% Mounted on
+/dev/nvme0n1p5 6610944 1055373 5555571   16% /

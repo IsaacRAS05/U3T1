@@ -54,4 +54,23 @@ Use a repeatable-read database snapshot with the exact manifest-verified active 
 
 ## D-014 · NEEDS-HUMAN and local verification gates
 
-The present execution cannot access the Docker daemon. Hugging Face DNS resolution fails and the supplied LFS file is a 134-byte pointer. The team's previous model and service artifacts are retained as historical evidence. Local checks for this checkout are recorded separately. Live measurements depend on a Docker-enabled run with the full checkpoint and a reachable model cache or Hub. Team members must approve at least twenty answerable questions, judge the same blind pool independently, resolve differences, configure the live LLM in `.env`, and review the final report and author names.
+The earlier execution could not access the Docker daemon or Hugging Face, and saw a 134-byte LFS pointer. D-015 supersedes those environment blockers. The team's previous artifacts remain historical evidence. D-016 records the query approval; independent judging and resolution, live provider configuration, and review of the final report and author names remain pending.
+
+## D-015 · Recover startup without changing service probes or volumes
+
+- **Observation:** Redis logged `Can't open or create append-only dir appendonlydir: No space left on device`; MinIO setup logged `echo: write error: No space left on device`; PostgreSQL `initdb` could not create `pg_wal` for the same reason. All three had recovered by inspection. Redis and MinIO had empty `.State.Error` and successful latest `.State.Health.Log` entries. The first Compose invocation had left `migrate` and the application containers in `Created`.
+- **Decision:** Resume with `docker compose up --no-build -d --wait --wait-timeout 180` after confirming available filesystem space and inodes. The storage error did not warrant changing the health checks or disabling persistence. Compose reused the application image and kept the named volumes. The migration exited 0 and the API became healthy.
+- **Test isolation:** `u3t01-test-evidence` and the fresh clone used separate PostgreSQL, MinIO and Redis volumes. With limited disk space, a temporary Compose override set `volumes.hf_cache.external: true`, `volumes.hf_cache.name: u3t1_hf_cache` and `HF_HUB_OFFLINE: "1"` on `api` and `worker`. This shared only pre-provisioned model snapshots; the own checkpoint was mounted read-only. No volumes were deleted.
+- **Evidence:** `analysis/out/test_logs/live_startup.txt`, `live_pretrained.txt`, `fresh_clone_live.txt` and `stack_*.json`.
+
+## D-016 · Freeze the team-approved question set
+
+The team approved `Q001`–`Q020` and `Q023` after the answerability review. The other four remain drafts. The live pool validated the active corpus and E5 SQL/in-memory consistency and produced `judging_pool_5b8bbfeefab8.csv` with 514 rows. Keep `bench/results/run.json` and its fingerprints with the run. Distribute only the protocol and identical blind sheets to judges, not the rankings or the answerability review. The provider fields were still unset when the pool was generated.
+
+## D-017 · Provisional benchmark and scripted provider
+
+The team requested a simulation instead of filling the sheets. `bench.provisional` applies a disclosed, chapter-scoped rubric to the frozen blind pool before scoring, and exercises the shared metric and slice code with isolated files. The labels are automatic and have no inter-judge agreement statistic. `bench.simulate_agent` injects a scripted provider into the production loop with real database retrieval. Its excerpts and abstention control do not measure LLM behavior. Keep the outputs under `bench/results/PROVISIONAL_*`; the assignment's human and live-provider criteria remain open.
+
+## D-018 · Score human labels and select live retrieval
+
+The team returned two independently graded sheets and requested anonymous reviewer IDs. The merge and scorer ran on the frozen pool. Use `sym` for the final NVIDIA comparison because MiniLM led the judged benchmark. Keep the earlier `own` comparison as a baseline. Report fallback answers and citation limitations as observed; a returned chunk identifier is not sufficient evidence of answer quality.

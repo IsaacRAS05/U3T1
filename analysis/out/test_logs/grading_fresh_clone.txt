@@ -1,0 +1,219 @@
+Fresh clone and Compose configuration validated.
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+ Image document-intelligence-app:u3t01 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.87kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load build definition from dockerfile
+#2 transferring dockerfile: 916B done
+#2 DONE 0.0s
+
+#3 [api internal] load metadata for docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+#3 DONE 0.5s
+
+#4 [worker internal] load .dockerignore
+#4 transferring context: 190B done
+#4 DONE 0.0s
+
+#5 [worker internal] load build context
+#5 transferring context: 504.19kB 0.0s done
+#5 DONE 0.0s
+
+#6 [worker 1/6] FROM docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+#6 resolve docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c 0.0s done
+#6 DONE 0.0s
+
+#7 [api 4/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [api 3/6] WORKDIR /app
+#8 CACHED
+
+#9 [api 2/6] RUN apt-get update && apt-get install -y --no-install-recommends     tesseract-ocr     libtesseract-dev     gcc     libpq-dev     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [api 5/6] RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 &&     pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [reaper 6/6] COPY . .
+#11 DONE 0.0s
+
+#12 [reaper] exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:0ecb91216db0655e0409f47950ba16f9c1aecac0f330737acc7e443cfbe8e46d 0.0s done
+#12 exporting config sha256:7b667c9ce6d8ca997c32ecc5aa6d3513bcca3ddd2fc1339c4a368e3ba76ec755 0.0s done
+#12 exporting attestation manifest sha256:32cac13dfb68a1fe76d6494fa29e666ef856d41bccc132d48995a4176d6e7d7c 0.0s done
+#12 exporting manifest list sha256:f79305316ba036953189db530bd6f3dce1d89e30e03982bf0b39ce28b5188852 done
+#12 naming to docker.io/library/document-intelligence-app:u3t01
+#12 naming to docker.io/library/document-intelligence-app:u3t01 done
+#12 unpacking to docker.io/library/document-intelligence-app:u3t01 0.0s done
+#12 DONE 0.2s
+
+#13 [api] exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:657c94d688e22a5cbea5dd7c5e104c49fbbf4ac2050e70bd797fa597b9e73c0d 0.0s done
+#13 exporting config sha256:9f99001a4c6fed9aa989232625daccd2fa2f05e293b51aa31753e1e9f3895bbd 0.0s done
+#13 exporting attestation manifest sha256:ee6568138083540de9bf20f6e4662255438a86bb09a56b693002b8828b627f1d 0.0s done
+#13 exporting manifest list sha256:7fd344b11f5445f6cb81e51166b71817afe9bb732659cab0f33cfa2ffdb055f8 done
+#13 naming to docker.io/library/document-intelligence-app:u3t01 done
+#13 unpacking to docker.io/library/document-intelligence-app:u3t01 0.0s done
+#13 DONE 0.2s
+
+#14 [migrate] exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:787261c5c0ffdd2deb5567aba413415e23c0c0213bf3c5fe4552e92036480ad3 0.0s done
+#14 exporting config sha256:ce0374c8f15affbf3493bf41037ca88c5fa837cd58b6b62a0f60d2eb53f87143 0.0s done
+#14 exporting attestation manifest sha256:c7ca2e4cc6c4c439a0e8ed35171133554062c43e5e757522fc2580d58d753199 0.0s done
+#14 exporting manifest list sha256:9fb94e66655a29502411d933aa19b7dcc9100a91ea4caceef74159c7e500a4b5 0.0s done
+#14 naming to docker.io/library/document-intelligence-app:u3t01 done
+#14 unpacking to docker.io/library/document-intelligence-app:u3t01 0.0s done
+#14 DONE 0.2s
+
+#15 [worker] exporting to image
+#15 exporting layers 0.1s done
+#15 exporting manifest sha256:861484f26dcbf4f6a079d2ebfa9359c8af77de73dd70393d46bd47308bcccb5b 0.0s done
+#15 exporting config sha256:040f90a5b2caf3bbb98ea9073e2c239a8ef5f23a8835359f5e573747e1eb93bd 0.0s done
+#15 exporting attestation manifest sha256:87fc00d28c75540b27869ac86369f64d16511f8378e4ec2bb89515312274ab19 0.0s done
+#15 exporting manifest list sha256:6fe58c626de34cb83672b29ead33dbd62068020c4241f9a44f53d0f990e72a4e 0.0s done
+#15 naming to docker.io/library/document-intelligence-app:u3t01 done
+#15 unpacking to docker.io/library/document-intelligence-app:u3t01 0.0s done
+#15 DONE 0.2s
+
+#16 [worker] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [api] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#18 [reaper] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [migrate] resolving provenance for metadata file
+#19 DONE 0.0s
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Image document-intelligence-app:u3t01 Built 
+ Volume u3t01-fresh-30497_minio_data Creating 
+ Volume u3t01-fresh-30497_minio_data Creating 
+ Network u3t01-fresh-30497_default Creating 
+ Network u3t01-fresh-30497_default Creating 
+ Volume u3t01-fresh-30497_redis_data Creating 
+ Volume u3t01-fresh-30497_redis_data Creating 
+ Volume u3t01-fresh-30497_pgdata Creating 
+ Volume u3t01-fresh-30497_pgdata Creating 
+ Volume u3t01-fresh-30497_minio_data Created 
+ Volume u3t01-fresh-30497_minio_data Created 
+ Volume u3t01-fresh-30497_pgdata Created 
+ Volume u3t01-fresh-30497_pgdata Created 
+ Volume u3t01-fresh-30497_redis_data Created 
+ Volume u3t01-fresh-30497_redis_data Created 
+ Network u3t01-fresh-30497_default Created 
+ Network u3t01-fresh-30497_default Created 
+ Container u3t01-fresh-30497-redis-1 Creating 
+ Container u3t01-fresh-30497-db-1 Creating 
+ Container u3t01-fresh-30497-minio-1 Creating 
+ Container u3t01-fresh-30497-minio-1 Created 
+ Container u3t01-fresh-30497-db-1 Created 
+ Container u3t01-fresh-30497-migrate-1 Creating 
+ Container u3t01-fresh-30497-redis-1 Created 
+ Container u3t01-fresh-30497-flower-1 Creating 
+ Container u3t01-fresh-30497-migrate-1 Created 
+ Container u3t01-fresh-30497-worker-1 Creating 
+ Container u3t01-fresh-30497-reaper-1 Creating 
+ Container u3t01-fresh-30497-api-1 Creating 
+ Container u3t01-fresh-30497-flower-1 Created 
+ Container u3t01-fresh-30497-worker-1 Created 
+ Container u3t01-fresh-30497-reaper-1 Created 
+ Container u3t01-fresh-30497-api-1 Created 
+ Container u3t01-fresh-30497-minio-1 Starting 
+ Container u3t01-fresh-30497-redis-1 Starting 
+ Container u3t01-fresh-30497-db-1 Starting 
+ Container u3t01-fresh-30497-db-1 Started 
+ Container u3t01-fresh-30497-redis-1 Started 
+ Container u3t01-fresh-30497-redis-1 Waiting 
+ Container u3t01-fresh-30497-minio-1 Started 
+ Container u3t01-fresh-30497-db-1 Waiting 
+ Container u3t01-fresh-30497-minio-1 Waiting 
+ Container u3t01-fresh-30497-db-1 Healthy 
+ Container u3t01-fresh-30497-redis-1 Healthy 
+ Container u3t01-fresh-30497-flower-1 Starting 
+ Container u3t01-fresh-30497-minio-1 Healthy 
+ Container u3t01-fresh-30497-migrate-1 Starting 
+ Container u3t01-fresh-30497-flower-1 Started 
+ Container u3t01-fresh-30497-migrate-1 Started 
+ Container u3t01-fresh-30497-redis-1 Waiting 
+ Container u3t01-fresh-30497-migrate-1 Waiting 
+ Container u3t01-fresh-30497-redis-1 Waiting 
+ Container u3t01-fresh-30497-migrate-1 Waiting 
+ Container u3t01-fresh-30497-redis-1 Waiting 
+ Container u3t01-fresh-30497-migrate-1 Waiting 
+ Container u3t01-fresh-30497-redis-1 Healthy 
+ Container u3t01-fresh-30497-redis-1 Healthy 
+ Container u3t01-fresh-30497-redis-1 Healthy 
+ Container u3t01-fresh-30497-migrate-1 Exited 
+ Container u3t01-fresh-30497-migrate-1 Exited 
+ Container u3t01-fresh-30497-worker-1 Starting 
+ Container u3t01-fresh-30497-migrate-1 Exited 
+ Container u3t01-fresh-30497-api-1 Starting 
+ Container u3t01-fresh-30497-reaper-1 Starting 
+ Container u3t01-fresh-30497-reaper-1 Started 
+ Container u3t01-fresh-30497-api-1 Started 
+ Container u3t01-fresh-30497-worker-1 Started 
+ Container u3t01-fresh-30497-minio-1 Waiting 
+ Container u3t01-fresh-30497-reaper-1 Waiting 
+ Container u3t01-fresh-30497-flower-1 Waiting 
+ Container u3t01-fresh-30497-worker-1 Waiting 
+ Container u3t01-fresh-30497-redis-1 Waiting 
+ Container u3t01-fresh-30497-migrate-1 Waiting 
+ Container u3t01-fresh-30497-api-1 Waiting 
+ Container u3t01-fresh-30497-db-1 Waiting 
+ Container u3t01-fresh-30497-reaper-1 Healthy 
+ Container u3t01-fresh-30497-minio-1 Healthy 
+ Container u3t01-fresh-30497-worker-1 Healthy 
+ Container u3t01-fresh-30497-db-1 Healthy 
+ Container u3t01-fresh-30497-redis-1 Healthy 
+ Container u3t01-fresh-30497-flower-1 Healthy 
+ Container u3t01-fresh-30497-migrate-1 Exited 
+ Container u3t01-fresh-30497-api-1 Healthy 
+ Container u3t01-fresh-30497-api-run-c9d008902489 Creating 
+ Container u3t01-fresh-30497-api-run-c9d008902489 Created 
+{'job_id': 'bc6418ba-4b78-4ca1-b155-3f6cd2b609a7', 'stages': ['QUEUED', 'CHUNKING', 'EMBEDDING_E5', 'INDEXED'], 'models': {'own': 0.7865086070602316, 'sym': 0.8560009598731995, 'e5': 0.8933448259028912}, 'after_deletion': {'documents': 0, 'active_documents': 0, 'inactive_documents': 0, 'chunks': 0, 'vectors': {'own': 0, 'sym': 0, 'e5': 0}, 'table_bytes': {'document_jobs': 65536, 'chunks': 49152, 'embeddings_own': 49152, 'embeddings_sym': 32768, 'embeddings_e5': 49152}}, 'status': 'PASS'}
+ Container u3t01-fresh-30497-api-1 Stopping 
+ Container u3t01-fresh-30497-reaper-1 Stopping 
+ Container u3t01-fresh-30497-flower-1 Stopping 
+ Container u3t01-fresh-30497-worker-1 Stopping 
+ Container u3t01-fresh-30497-flower-1 Stopped 
+ Container u3t01-fresh-30497-flower-1 Removing 
+ Container u3t01-fresh-30497-flower-1 Removed 
+ Container u3t01-fresh-30497-api-1 Stopped 
+ Container u3t01-fresh-30497-api-1 Removing 
+ Container u3t01-fresh-30497-api-1 Removed 
+ Container u3t01-fresh-30497-worker-1 Stopped 
+ Container u3t01-fresh-30497-worker-1 Removing 
+ Container u3t01-fresh-30497-worker-1 Removed 
+ Container u3t01-fresh-30497-reaper-1 Stopped 
+ Container u3t01-fresh-30497-reaper-1 Removing 
+ Container u3t01-fresh-30497-reaper-1 Removed 
+ Container u3t01-fresh-30497-redis-1 Stopping 
+ Container u3t01-fresh-30497-migrate-1 Stopping 
+ Container u3t01-fresh-30497-migrate-1 Stopped 
+ Container u3t01-fresh-30497-migrate-1 Removing 
+ Container u3t01-fresh-30497-migrate-1 Removed 
+ Container u3t01-fresh-30497-minio-1 Stopping 
+ Container u3t01-fresh-30497-db-1 Stopping 
+ Container u3t01-fresh-30497-minio-1 Stopped 
+ Container u3t01-fresh-30497-minio-1 Removing 
+ Container u3t01-fresh-30497-minio-1 Removed 
+ Container u3t01-fresh-30497-db-1 Stopped 
+ Container u3t01-fresh-30497-db-1 Removing 
+ Container u3t01-fresh-30497-db-1 Removed 
+ Container u3t01-fresh-30497-redis-1 Stopped 
+ Container u3t01-fresh-30497-redis-1 Removing 
+ Container u3t01-fresh-30497-redis-1 Removed 
+ Network u3t01-fresh-30497_default Removing 
+ Network u3t01-fresh-30497_default Removed 
+RESULT: PASS
