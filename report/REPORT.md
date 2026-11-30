@@ -53,25 +53,25 @@ The [mounted checkpoint check](../analysis/out/test_logs/own_model_check.json) v
 
 ## Benchmark and analysis
 
-The team approved 21 answerable English queries; four remain drafts. The [live pool verification](../analysis/out/test_logs/live_pool_check.json) recorded 1,050 ranked hits across the five configurations and 514 blinded query–passage pairs per judge. Two team members still need to grade identical copies independently. The merge tool records both original grades, resolutions, agreement and Cohen's κ. The scorer requires matching fingerprints for the query set, frozen passages, rankings and judging results.
+The team approved 21 answerable English queries; four remain drafts. The [live pool verification](../analysis/out/test_logs/live_pool_check.json) recorded 1,050 ranked hits across five configurations. Two reviewers independently graded 514 blinded query–passage pairs each, using 0 (irrelevant), 1 (partial answer), or 2 (complete answer). The [protocol](../bench/protocol.md) calls for discussion and a third reviewer if needed to resolve disagreements. [Merged judgments](../bench/qrels.csv) and [metadata](../bench/results/judging.json) use anonymous reviewer IDs. The scorer validated fingerprints for the queries, passages, rankings and judgments.
 
-**Provisional run (automatic rubric).** The [five-configuration table](../bench/results/PROVISIONAL_rubric/summary.md) scores actual rankings against chapter-specific text patterns, not human judgments. MiniLM led this run on nDCG@10 (0.6884); the team model scored 0.2029. Only 18 of the 21 questions had a pooled passage satisfying every rubric pattern. Patterns can miss paraphrases and reward literal overlap, and the confidence intervals capture variation across questions, not labeling error. [Paired E5 results](../bench/results/PROVISIONAL_rubric/e5_wrong_summary.csv) include zero in both difference intervals, so this run does not establish a prefix advantage.
+MiniLM led the [human-judged benchmark](../bench/results/summary.md) on nDCG@10 (0.7071; 95% bootstrap interval 0.6318–0.7803). All 21 queries had at least one positively rated passage in the pool. The benchmark measures relevance within the pooled candidates; it cannot account for relevant passages missed by every configuration.
 
 | Configuration | Hit@1 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| own | 0.2857 | 0.1584 | 0.2613 | 0.3695 | 0.2029 |
-| sym | 0.7619 | 0.5501 | 0.7717 | 0.8466 | 0.6884 |
-| e5 | 0.8095 | 0.4549 | 0.6540 | 0.8651 | 0.6090 |
-| e5_noprefix | 0.8095 | 0.4489 | 0.6441 | 0.8567 | 0.6178 |
-| e5_swapped | 0.5238 | 0.4219 | 0.6626 | 0.6925 | 0.5527 |
+| own | 0.1905 | 0.1187 | 0.2152 | 0.2767 | 0.1858 |
+| sym | 0.7619 | 0.5819 | 0.7844 | 0.8730 | 0.7071 |
+| e5 | 0.7619 | 0.4560 | 0.6621 | 0.8449 | 0.6008 |
+| e5_noprefix | 0.8095 | 0.4905 | 0.6357 | 0.8444 | 0.6128 |
+| e5_swapped | 0.6667 | 0.5267 | 0.6998 | 0.7690 | 0.6120 |
 
-In the [provisional slices](../bench/results/PROVISIONAL_rubric/slices.csv), MiniLM led medium (0.6951, 14 queries) and long (0.6942, six queries) questions. E5 without prefixes led the single short query (0.6517); one observation cannot establish a short-query winner. All approved queries are in English, so cross-language performance was not tested. Relative to correct E5, omitting prefixes hurt nine questions, helped nine and tied three; swapping hurt 12 and helped nine. With swapped prefixes, the mean nDCG@10 drop was 0.0564, but effects varied by question.
+In the [slices](../bench/results/slices.csv), MiniLM led medium (0.7039, 14 queries) and long (0.7268, six queries) questions. Correct E5 led the single short query (0.8382); one example cannot establish a short-query winner. The query set is English-only. Compared to correct E5, omitting prefixes hurt ten queries, helped nine, and tied two; swapping hurt ten and helped eleven. The mean changes were small (+0.0120 and +0.0112 nDCG@10, respectively), and both [paired intervals](../bench/results/e5_wrong_summary.csv) include zero.
 
-Two observed examples from the [saved rankings and passages](../bench/results/PROVISIONAL_rubric/failure_candidates.json): for Q008 (FIFO), `own` ranked a string-formatting passage first and missed the `collections.deque` recommendation in `datastructures.txt` chunk 15. For Q007 (dictionary key–value iteration), its first hit described reverse sequence iteration; the dictionary `items()` explanation (chunk 63) was fifth. The latter is consistent with matching generic looping language rather than the requested operation. These examples do not isolate a training cause.
+Two observed examples from the [saved rankings and passages](../bench/results/failure_candidates.json): for Q008 (FIFO), `own` ranked a string-formatting passage first and missed the `collections.deque` recommendation in `datastructures.txt` chunk 15 at K=10. For Q007 (dictionary key–value iteration), its first hit described reverse sequence iteration; the dictionary `items()` explanation (chunk 63) was fifth. Both expected passages were graded 2. The latter is consistent with matching generic looping language rather than the requested operation; these examples do not isolate a training cause.
 
 The headline measure is graded nDCG@10 because readers benefit from a complete answer near the top. For grade `g_i` at rank `i`, DCG is the sum of `(2^g_i - 1) / log2(i + 1)` through rank 10. Divide by the same sum over the ideal grading order. Hit@1 indicates whether the first hit has grade 1 or 2. Recall@5 and Recall@10 divide the number of relevant hits by the number of known relevant passages for the question. MRR@10 averages the reciprocal rank of the first relevant hit, with zero for misses through rank 10.
 
-The human-judged benchmark remains pending. The following database measurements used the indexed corpus:
+The following database measurements used the indexed corpus:
 
 | Encoder | No filter median / p95 (ms) | All active median / p95 (ms) | Half active median / p95 (ms) |
 | --- | ---: | ---: | ---: |
@@ -87,7 +87,7 @@ The team's SimSCE trainer used English SNLI per the handoff. The [diagnostics](.
 
 ## Agent
 
-The agent uses an OpenAI-compatible chat completion provider. The configured provider model will appear in `/api/v1/agent/settings` once a local model and key are supplied. Defaults are temperature 0, four search calls per response and five results per search. The provisional retrieval model is `own` pending the benchmark. The provider client caps generation at 700 tokens, uses a 45-second request timeout and permits one retry. Each returned citation is checked against source identifiers in that run's tool output.
+The live comparison used NVIDIA's OpenAI-compatible API with `nvidia/nemotron-3.5-bolt-e4b`. Settings: temperature 0, at most four search calls per response, five results per search, and `sym` (MiniLM) for retrieval, selected by judged nDCG@10. The client caps generation at 700 tokens, uses a 45-second request timeout and permits one retry. Each citation is checked against source identifiers returned by the tools in that run.
 
 System prompt from [app/prompt.txt](../app/prompt.txt):
 
@@ -98,9 +98,15 @@ Support each factual claim with the exact citation supplied alongside its passag
 If the passages lack evidence, say what you could not find. Reformulate a search when needed.
 ```
 
-The fake-client suite exercises direct uncited responses, one and two searches, the tool cap, bad arguments, unknown tools, empty retrieval and forged citations. The [scripted comparison](../bench/results/PROVISIONAL_agent/comparison.md) exercised the production tool loop with real search on five approved questions and one out-of-corpus control. It validated five citations, performed four second searches and abstained on the control by design. Scripted excerpts and reformulations do not test model-generated synthesis or independent abstention. [Live settings](../analysis/out/test_logs/live_agent_settings.json) showed the provider disabled. Configure `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` locally before running `bench.compare_agent` and reviewing generated answers.
+The [live comparison](../bench/results/agent_vs_search.md) ran five approved queries with direct search and the cited agent on the same corpus and encoder. Every question triggered one tool call. Three answers had validated citation identifiers; two returned the fallback. The [full traces](../bench/results/agent_comparison.json) record settings, direct passages, tool calls and citations. A valid identifier is not proof that the passage supports the answer.
 
-In Q001 and Q018, scripted reformulations recovered the `venv` and `yield` explanations absent from the first five direct hits. For Q009, direct search already returned the useful floating-point passage at rank two, so plain search was sufficient. In Q003 and Q013 the citations resolved to real passages but did not answer the respective questions about default arguments and exception chaining. A valid source identifier is not proof that the passage supports the answer.
+- **Q001:** The agent assembled creation and platform-specific activation commands from several passages. Direct rank two already gave the creation command.
+- **Q002:** The direct top five did not supply the export-and-reinstall procedure; the agent fell back after one search rather than reformulating.
+- **Q003:** Direct search returned the mutable-default explanation at rank one, but the agent did not produce a verifiable cited answer. Plain search was more useful.
+- **Q004:** The agent recommended keyword-only arguments and cited the motivation, but omitted the `*` syntax needed to apply the answer.
+- **Q005:** The agent summarized the normal and early-exit cases. Direct rank two already answered the basic question. The answer used one malformed citation grouping even though recognized identifiers passed the validator.
+
+An earlier [live run with the team encoder](../bench/results/live_agent_own/agent_vs_search.md) returned one validated cited answer across the same five queries. The scripted run remains available as a test artifact.
 
 ## Reproduction and limitations
 

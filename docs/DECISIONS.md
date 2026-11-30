@@ -70,3 +70,7 @@ The team approved `Q001`–`Q020` and `Q023` after the answerability review. The
 ## D-017 · Provisional benchmark and scripted provider
 
 The team requested a simulation instead of filling the sheets. `bench.provisional` applies a disclosed, chapter-scoped rubric to the frozen blind pool before scoring, and exercises the shared metric and slice code with isolated files. The labels are automatic and have no inter-judge agreement statistic. `bench.simulate_agent` injects a scripted provider into the production loop with real database retrieval. Its excerpts and abstention control do not measure LLM behavior. Keep the outputs under `bench/results/PROVISIONAL_*`; the assignment's human and live-provider criteria remain open.
+
+## D-018 · Score human labels and select live retrieval
+
+The team returned two independently graded sheets and requested anonymous reviewer IDs. The merge and scorer ran on the frozen pool. Use `sym` for the final NVIDIA comparison because MiniLM led the judged benchmark. Keep the earlier `own` comparison as a baseline. Report fallback answers and citation limitations as observed; a returned chunk identifier is not sufficient evidence of answer quality.

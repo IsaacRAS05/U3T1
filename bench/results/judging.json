@@ -1,0 +1,12 @@
+{
+  "judges": [
+    "Reviewer A",
+    "Reviewer B"
+  ],
+  "judgments_per_judge": 514,
+  "disagreements": 0,
+  "observed_agreement": 1.0,
+  "cohens_kappa": 1.0,
+  "judging_sheet_sha256": "22fd5da116cd161f645223d775a86b0bf25a9bb3e3e603930686171873271ba2",
+  "qrels_sha256": "d8c460cd15f23b0d0d4d7b7bc9fda482f451a69b237ee2e51e1a529524d85123"
+}

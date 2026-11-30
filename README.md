@@ -87,7 +87,8 @@ After team approval of at least 20 answerable rows in `bench/queries.csv`, build
 mkdir -p .cache/benchmark
 docker compose run --rm --no-deps -v ./bench:/app/bench -v ./analysis/out:/app/analysis/out:ro \
   -v ./.cache/benchmark:/app/.cache/benchmark api python -m bench.pool
-python3 -m bench.merge_judgments bench/judge_a.csv bench/judge_b.csv --name-a 'Judge A' --name-b 'Judge B'
+docker compose run --rm --no-deps -v ./bench:/app/bench api \
+  python -m bench.merge_judgments bench/judge_a.csv bench/judge_b.csv --name-a 'Reviewer A' --name-b 'Reviewer B'
 # If the merge lists differences, fill a copy of disagreements.csv and rerun with --resolutions <file>.
 docker compose run --rm --no-deps -v ./bench:/app/bench api python -m bench.score
 docker compose run --rm --no-deps -v ./bench:/app/bench api python -m analysis.slices
